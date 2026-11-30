@@ -59,6 +59,10 @@ export interface Opleiding {
   taal: "NL" | "EN" | "NL/EN" | null;
   /** Is een studiekeuzecheck verplicht? */
   studiekeuzecheck: boolean;
+  /** Nieuwe studenten (voor het eerst in het hoger onderwijs) per studiejaar, de laatste 5 jaar (DUO) */
+  instroomReeks: { van: number; aantallen: number[] } | null;
+  /** Totaal aantal ingeschreven studenten in het laatste studiejaar (DUO) */
+  studenten: number | null;
 }
 
 export interface Woonplaats {

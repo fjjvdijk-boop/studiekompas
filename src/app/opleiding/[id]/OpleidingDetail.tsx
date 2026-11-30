@@ -19,6 +19,7 @@ import { useStore } from "@/lib/store";
 import { eisTekst, jouwVakken, PROFIEL_LABEL, PROFIELEN, TOELATING_BRON, type Toelating } from "@/lib/toelating";
 import type { Opleiding } from "@/lib/types";
 import { GeldBlok } from "@/components/GeldBlok";
+import { OpleidingCijfers, Tijdlijn } from "@/components/OpleidingCijfers";
 import { Foto, FotoBron } from "@/components/Foto";
 import { SECTOR_FOTO, STAD_FOTO } from "@/data/fotos";
 import { KamerStadKaart } from "@/components/KamerStadKaart";
@@ -153,7 +154,7 @@ export function OpleidingDetail({
               "Voertaal",
               o.taal === "EN" ? "Engels" : o.taal === "NL" ? "Nederlands" : o.taal === "NL/EN" ? "NL en EN" : "–",
             ],
-            ["Eerstejaars", o.instroom !== null ? getal(o.instroom) : "–"],
+            ["Studenten", o.studenten !== null ? getal(o.studenten) : "–"],
             [
               `Reistijd vanaf ${profiel.woonplaats.naam}`,
               `${r.reistijdSchatting ? "± " : ""}${reistijdTekst(r.reistijd)}`,
@@ -179,6 +180,11 @@ export function OpleidingDetail({
       </div>
 
       <ToelatingBlok t={match.toelating} opleiding={o} />
+
+      <section className="grid gap-10 rounded-2xl border border-line p-5 sm:p-7 lg:grid-cols-2">
+        <OpleidingCijfers o={o} />
+        <Tijdlijn o={o} openDag={fav?.openDag ?? null} />
+      </section>
 
       <section>
         <div className="mb-6 flex flex-wrap items-end justify-between gap-4 border-b border-line pb-3">

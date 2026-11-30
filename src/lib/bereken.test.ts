@@ -56,6 +56,8 @@ const nep = (o: Partial<Opleiding>, p: Plaats): Opleiding => ({
   code: "1",
   taal: "NL",
   studiekeuzecheck: false,
+  instroomReeks: null,
+  studenten: null,
   ...o,
 });
 

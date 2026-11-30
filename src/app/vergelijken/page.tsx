@@ -72,13 +72,32 @@ const CRITERIA: Criterium[] = [
     score: ({ r }) => -r.reistijd,
   },
   {
-    label: "Eerstejaars",
+    label: "Studenten",
     waarde: ({ r }) =>
-      r.opleiding.instroom !== null ? (
-        <span className="tabular">{getal(r.opleiding.instroom)}</span>
+      r.opleiding.studenten !== null ? (
+        <span className="tabular">{getal(r.opleiding.studenten)}</span>
       ) : (
         <span className="text-muted">–</span>
       ),
+  },
+  {
+    label: "Instroom (trend)",
+    waarde: ({ r }) => {
+      const a = r.opleiding.instroomReeks?.aantallen ?? [];
+      const eerste = a.find((x) => x > 0);
+      const laatste = a.at(-1);
+      if (!eerste || !laatste) return <span className="text-muted">–</span>;
+      const t = Math.round(((laatste - eerste) / eerste) * 100);
+      return (
+        <span className="tabular">
+          {getal(laatste)}{" "}
+          <span className={`text-xs font-medium ${t >= 0 ? "text-groen" : "text-oranje"}`}>
+            ({t > 0 ? "+" : ""}
+            {t}%)
+          </span>
+        </span>
+      );
+    },
   },
   { label: "Studiekeuzecheck", waarde: ({ r }) => (r.opleiding.studiekeuzecheck ? "Verplicht" : "Niet verplicht") },
   {

@@ -23,6 +23,9 @@ export interface RuweData {
     string,
     ("NL" | "EN" | "NL/EN" | null)?,
     boolean?,
+    /** [eerste studiejaar, aantal, aantal, …] */
+    (number[] | null)?,
+    (number | null)?,
   ][];
 }
 
@@ -53,6 +56,8 @@ export function decodeer(ruw: RuweData): Data {
       code,
       taal,
       check,
+      reeks,
+      studenten,
     ]): Opleiding => ({
       id,
       naam,
@@ -69,6 +74,8 @@ export function decodeer(ruw: RuweData): Data {
       code,
       taal: taal ?? null,
       studiekeuzecheck: check ?? false,
+      instroomReeks: reeks && reeks.length > 1 ? { van: reeks[0], aantallen: reeks.slice(1) } : null,
+      studenten: studenten ?? null,
     }),
   );
   return {

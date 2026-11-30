@@ -2,8 +2,19 @@ import type { Opleiding } from "./types";
 
 const twee = (n: number) => String(n).padStart(2, "0");
 
-/** Maakt een .ics-bestand (agenda-afspraak, hele dag) voor een of meer open dagen. */
-export function maakIcs(items: { datum: string; opleiding: Opleiding }[]): string {
+export interface Afspraak {
+  uid: string;
+  /** YYYY-MM-DD, hele dag */
+  datum: string;
+  titel: string;
+  plaats?: string;
+  url?: string | null;
+  /** Melding een dag van tevoren */
+  herinnering?: string;
+}
+
+/** Maakt een .ics-bestand met afspraken van een hele dag (werkt in Google Agenda, Apple Agenda en Outlook) */
+export function maakIcsAfspraken(afspraken: Afspraak[]): string {
   const nu = new Date();
   const stempel = `${nu.getUTCFullYear()}${twee(nu.getUTCMonth() + 1)}${twee(nu.getUTCDate())}T${twee(nu.getUTCHours())}${twee(nu.getUTCMinutes())}00Z`;
   const dag = (d: string) => d.replaceAll("-", "");
@@ -14,24 +25,36 @@ export function maakIcs(items: { datum: string; opleiding: Opleiding }[]): strin
     "VERSION:2.0",
     "PRODID:-//StudieKompas//NL",
     "CALSCALE:GREGORIAN",
-    ...items.flatMap(({ datum, opleiding: o }) => [
+    ...afspraken.flatMap((a) => [
       "BEGIN:VEVENT",
-      `UID:${o.id}-${dag(datum)}@studiekompas`,
+      `UID:${a.uid}-${dag(a.datum)}@studiekompas`,
       `DTSTAMP:${stempel}`,
-      `DTSTART;VALUE=DATE:${dag(datum)}`,
-      `DTEND;VALUE=DATE:${volgende(datum)}`,
-      `SUMMARY:${tekst(`Open dag ${o.naam} (${o.instelling.naam})`)}`,
-      `LOCATION:${tekst(o.plaats.naam)}`,
-      ...((o.url ?? o.instelling.url) ? [`URL:${o.url ?? o.instelling.url}`] : []),
-      "BEGIN:VALARM",
-      "TRIGGER:-P1D",
-      "ACTION:DISPLAY",
-      `DESCRIPTION:${tekst(`Morgen: open dag ${o.naam}`)}`,
-      "END:VALARM",
+      `DTSTART;VALUE=DATE:${dag(a.datum)}`,
+      `DTEND;VALUE=DATE:${volgende(a.datum)}`,
+      `SUMMARY:${tekst(a.titel)}`,
+      ...(a.plaats ? [`LOCATION:${tekst(a.plaats)}`] : []),
+      ...(a.url ? [`URL:${a.url}`] : []),
+      ...(a.herinnering
+        ? ["BEGIN:VALARM", "TRIGGER:-P1D", "ACTION:DISPLAY", `DESCRIPTION:${tekst(a.herinnering)}`, "END:VALARM"]
+        : []),
       "END:VEVENT",
     ]),
     "END:VCALENDAR",
   ].join("\r\n");
+}
+
+/** Maakt een .ics-bestand voor een of meer open dagen. */
+export function maakIcs(items: { datum: string; opleiding: Opleiding }[]): string {
+  return maakIcsAfspraken(
+    items.map(({ datum, opleiding: o }) => ({
+      uid: o.id,
+      datum,
+      titel: `Open dag ${o.naam} (${o.instelling.naam})`,
+      plaats: o.plaats.naam,
+      url: o.url ?? o.instelling.url,
+      herinnering: `Morgen: open dag ${o.naam}`,
+    })),
+  );
 }
 
 export function downloadIcs(bestandsnaam: string, inhoud: string) {

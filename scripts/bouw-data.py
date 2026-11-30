@@ -27,6 +27,7 @@ BRONNEN = {
     "mbo_aanbod.csv": "https://onderwijsdata.duo.nl/dataset/894ebe77-15e7-48e6-9daf-c93da08b1ab9/resource/5776abd4-d34b-4489-9b1b-fd639b05acdb/download/mbo_opleidingsaanbod.csv",
     "hbo_eerstejaars.csv": "https://onderwijsdata.duo.nl/dataset/eec8c988-66a6-4b06-9bcf-4038d016f2a1/resource/0f594842-cca9-4f17-8cbc-e502dba408b4/download/eerstejaarsingeschrevenenhbo.csv",
     "wo_eerstejaars.csv": "https://onderwijsdata.duo.nl/dataset/eec8c988-66a6-4b06-9bcf-4038d016f2a1/resource/1a67316d-db9f-415c-8057-8c47bee19d44/download/eerstejaarsingeschrevenenwo.csv",
+    "wo_ingeschrevenen.csv": "https://onderwijsdata.duo.nl/dataset/978f900e-088e-4d27-804f-2d897c161c70/resource/6a7e10c1-6ae8-4949-89da-b6e59151698c/download/ingeschrevenenwo.csv",
     "ho_aanbod.csv": "https://onderwijsdata.duo.nl/dataset/7c0686f4-b5c2-418e-8e44-7be0057d8084/resource/ffffa7ad-e6a2-4ba7-9fc2-a09df4128555/download/ho_opleidingsoverzicht.csv",
     "instellingen_ho.csv": "https://onderwijsdata.duo.nl/dataset/37051cda-b681-43eb-a385-efa18e99cdd2/resource/bf1da9c6-c688-4873-91b1-b12c9ac2c132/download/instellingenho.csv",
 }
@@ -259,7 +260,7 @@ def voeg_private_toe(opleidingen, plaatsen, instellingen):
                 p = len(plaatsen) - 1
             opleidingen.append([
                 "n" + hashlib.md5(f"{blok['instelling']['naam']}|{naam}|{plaats}".encode()).hexdigest()[:7],
-                naam, eigen, i, "wo", SECTOREN.index("economie"), p, None, duur, None, url, "", taal, False,
+                naam, eigen, i, "wo", SECTOREN.index("economie"), p, None, duur, None, url, "", taal, False, None, None,
             ])
 
 
@@ -382,10 +383,18 @@ def main():
         if r["STUDIEKEUZECHECK"]:
             ho_check[sleutel] = r["STUDIEKEUZECHECK"] == "STUDIEKEUZE_CHECK_VERPLICHT" or ho_check.get(sleutel, False)
 
+    # Totaal aantal ingeschrevenen per opleiding (alleen wo), laatste studiejaar
+    ingeschreven = defaultdict(dict)
+    for rij in lees("wo_ingeschrevenen.csv"):
+        ingeschreven[(rij["INSTELLINGSCODE_ACTUEEL"], rij["OPLEIDINGSCODE_ACTUEEL"], rij["GEMEENTENAAM"])][rij["STUDIEJAAR"]] = int(
+            rij["AANTAL_INGESCHREVENEN"] or 0
+        )
+
     for bestand, soort in (("hbo_eerstejaars.csv", "hbo"), ("wo_eerstejaars.csv", "wo")):
         rijen = lees(bestand)
         laatste = max(r["STUDIEJAAR"] for r in rijen)
         vorig = str(int(laatste) - 1)
+        alle_jaren = sorted({r["STUDIEJAAR"] for r in rijen})[-5:]
         aantallen = defaultdict(dict)
         for r in rijen:
             aantallen[(r["INSTELLINGSCODE_ACTUEEL"], r["OPLEIDINGSCODE_ACTUEEL"], r["GEMEENTENAAM"])][r["STUDIEJAAR"]] = (
@@ -418,10 +427,14 @@ def main():
             talen = ho_taal.get(sl, set())
             taal = "NL/EN" if {"NLD", "ENG"} <= talen else "EN" if "ENG" in talen else "NL" if "NLD" in talen else None
             extra = {"taal": taal, "check": ho_check.get(sl, False)}
+            # Instroom per jaar (laatste 5 studiejaren) en het totaal aantal studenten
+            reeks = [int(alle_jaren[0])] + [jaren[j][1] if j in jaren else 0 for j in alle_jaren]
+            stud = ingeschreven.get((code, croho, gemeente), {})
+            studenten = stud.get(laatste) or stud.get(vorig)
             opleidingen.append([
                 "h" + kort_id(code, croho, gemeente),
                 naam, None, i, niveau, SECTOREN.index(sector), p, aantal,
-                round(duur * 2) / 2, None, url, croho, extra["taal"], extra["check"],
+                round(duur * 2) / 2, None, url, croho, extra["taal"], extra["check"], reeks, studenten,
             ])
 
     # ---------- alleen universiteit (StudieKompas richt zich op wo-bachelors)
@@ -452,7 +465,7 @@ def main():
         "versie": 2,
         "gegenereerd": date.today().isoformat(),
         "bron": "DUO Open Onderwijsdata (CC0); coördinaten: PDOK",
-        "kolommen": ["id", "naam", "eigenNaam", "instelling", "niveau", "sector", "plaats", "instroom", "duur", "leerwegen", "url", "code", "taal", "studiekeuzecheck"],
+        "kolommen": ["id", "naam", "eigenNaam", "instelling", "niveau", "sector", "plaats", "instroom", "duur", "leerwegen", "url", "code", "taal", "studiekeuzecheck", "instroomReeks", "studenten"],
         "sectoren": SECTOREN,
         "plaatsen": plaatsen,
         "instellingen": instellingen,
