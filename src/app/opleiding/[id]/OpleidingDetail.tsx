@@ -431,7 +431,10 @@ export function OpleidingDetail({
         </section>
       )}
       <p className="text-xs text-muted">
-        Bron: DUO Open Onderwijsdata (croho {o.code}). Kamerhuur en reistijd zijn schattingen.
+        {o.code
+          ? `Bron: DUO Open Onderwijsdata (croho ${o.code}).`
+          : "Bron: website van de universiteit (private universiteit, staat niet in de DUO-data)."}{" "}
+        Kamerhuur en reistijd zijn schattingen.
       </p>
     </div>
   );

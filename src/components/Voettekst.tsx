@@ -45,6 +45,9 @@ export function Voettekst() {
           >
             Broncode
           </a>
+          <Link className="block py-2 text-muted hover:text-ink" href="/privacy">
+            Privacy
+          </Link>
         </div>
       </div>
     </footer>

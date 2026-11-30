@@ -71,6 +71,8 @@ export interface Kosten {
   /** Collegegeld per maand */
   schoolgeld: number;
   schoolgeldLabel: string;
+  /** Privaat collegegeld: het echte bedrag is hoger. Alle totalen zijn dan een ondergrens ("vanaf"). */
+  vanaf: boolean;
   boeken: number;
   uitwonend: number;
   thuis: number;
@@ -80,7 +82,7 @@ export interface Kosten {
 }
 
 export function kosten(
-  o: Pick<Opleiding, "soort" | "leerwegen">,
+  o: Pick<Opleiding, "soort" | "leerwegen"> & { instelling?: Pick<Opleiding["instelling"], "privaat"> },
   plaats: Plaats,
   reistijdMin: number,
   profiel: Pick<Profiel, "maxReistijd" | "wonen">,
@@ -98,7 +100,10 @@ export function kosten(
     leefUit: inst.leefUitwonend,
     leefThuis: inst.leefThuis,
     schoolgeld,
-    schoolgeldLabel: `Collegegeld (${inst.studiejaar})`,
+    schoolgeldLabel: o.instelling?.privaat
+      ? "Collegegeld (privaat: minstens dit, vraag het bedrag op)"
+      : `Collegegeld (${inst.studiejaar})`,
+    vanaf: !!o.instelling?.privaat,
     boeken,
     uitwonend,
     thuis,

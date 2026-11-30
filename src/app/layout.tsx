@@ -6,6 +6,7 @@ import { StoreProvider } from "@/lib/store";
 import { Navigatie } from "@/components/Navigatie";
 import { Voettekst } from "@/components/Voettekst";
 import { DataFout } from "@/components/DataFout";
+import { MailToestemming } from "@/components/MailToestemming";
 import { THEMA_SCRIPT } from "@/lib/thema-script";
 import { SITE_URL } from "@/lib/site";
 
@@ -43,6 +44,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
             {children}
           </main>
           <Voettekst />
+          <MailToestemming />
         </StoreProvider>
       </body>
     </html>

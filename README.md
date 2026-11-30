@@ -1,6 +1,6 @@
 # StudieKompas
 
-**Alle 433 universitaire bachelors van Nederland, een studietest, en meteen zien wat DUO betaalt en hoe je aan een kamer komt.**
+**Alle universitaire bachelors (433 uit DUO, plus de private Nyenrode Business Universiteit) van Nederland, een studietest, en meteen zien wat DUO betaalt en hoe je aan een kamer komt.**
 
 StudieKompas is een web-app voor vwo-leerlingen die naar de universiteit willen. De app koppelt open data over opleidingen (DUO), studiefinanciering (duo.nl), kamerhuur (Kamernet) en reistijd en maakt daar nieuwe informatie van: *wat kost studeren daar per maand, hoeveel moet ik lenen, en hoe kom ik aan een kamer?*
 
@@ -92,27 +92,64 @@ Open daarna http://localhost:3000. Testen draai je met `npm test`.
 
 De app werkt meteen. Profiel en favorieten worden dan in de browser bewaard. Elke keer dat er iets nieuws op GitHub komt, zet Vercel de nieuwe versie automatisch online.
 
-## Inloggen en e-mailherinneringen aanzetten (Supabase)
+## Inloggen (Google of e-mail) en e-mailherinneringen aanzetten
 
-Hiermee staan je favorieten op al je apparaten, ziet iedereen alleen zijn eigen gegevens, en werkt de e-mailherinnering.
+Zonder deze stappen werkt de app ook: dan staat alles in de browser. Met deze stappen kun je inloggen met Google of
+een inloglink, staat je lijst op al je apparaten, en krijgen mensen die daar toestemming voor geven automatisch mail.
+
+### 1. Supabase (database en inloggen)
 
 1. Maak een gratis project op [supabase.com](https://supabase.com).
-2. Ga naar **SQL Editor → New query**, plak de inhoud van `supabase/schema.sql` en klik op **Run**.
-3. Ga naar **Authentication → URL Configuration** en zet bij *Site URL* het adres van je Vercel-app (bijvoorbeeld `https://studiekompas.vercel.app`).
-4. Ga naar **Project Settings → API** en kopieer de *Project URL* en de *anon public* key.
-5. Zet in Vercel bij **Settings → Environment Variables**:
-   - `NEXT_PUBLIC_SUPABASE_URL` = de Project URL
-   - `NEXT_PUBLIC_SUPABASE_ANON_KEY` = de anon key
-6. Klik in Vercel op **Deployments → … → Redeploy**. Op de profielpagina kun je nu inloggen met je e-mail. Wat je al had bewaard, neem je mee.
+2. **SQL Editor → New query**: plak de inhoud van `supabase/schema.sql` en klik op **Run**. (Opnieuw draaien kan
+   altijd; bestaande tabellen worden bijgewerkt.)
+3. **Authentication → URL Configuration**:
+   - *Site URL*: het adres van je app, bijvoorbeeld `https://studiekompas.vercel.app`
+   - *Redirect URLs*: voeg `https://studiekompas.vercel.app/profiel` en `http://localhost:3000/profiel` toe
+4. **Project Settings → API**: kopieer de *Project URL*, de *anon public* key en de *service_role* key.
 
-**E-mailherinnering** (optioneel):
+### 2. Inloggen met Google
 
-7. Maak een gratis account op [resend.com](https://resend.com) en maak een API key.
-8. Voeg in Vercel toe:
-   - `SUPABASE_SERVICE_ROLE_KEY` (Supabase → Project Settings → API → *service_role*, **geheim houden!**)
-   - `RESEND_API_KEY`
-   - `CRON_SECRET` (zelf verzonnen lange tekst)
-9. Redeploy. De dagelijkse taak staat in `vercel.json`. Zonder eigen domein kan Resend alleen mailen naar het adres waarmee je je bij Resend hebt aangemeld. Dat is genoeg om het te testen.
+1. Ga naar [console.cloud.google.com](https://console.cloud.google.com), maak een project en kies
+   **APIs & Services → OAuth consent screen**: type *External*, vul de naam StudieKompas en je e-mail in.
+2. **Credentials → Create credentials → OAuth client ID** → *Web application*.
+   Bij *Authorized redirect URIs*: `https://<jouw-project>.supabase.co/auth/v1/callback`
+   (staat ook in Supabase bij **Authentication → Providers → Google**).
+3. Kopieer de *Client ID* en *Client secret* naar Supabase: **Authentication → Providers → Google** → aanzetten → opslaan.
+
+### 3. E-mail (Resend)
+
+1. Maak een gratis account op [resend.com](https://resend.com) en een API key.
+2. Wil je naar iedereen kunnen mailen, voeg dan bij Resend een eigen domein toe (zonder domein kan Resend alleen
+   naar je eigen adres mailen, genoeg om te testen).
+
+### 4. Vercel
+
+Zet bij **Settings → Environment Variables**:
+
+| Naam | Waarde |
+|---|---|
+| `NEXT_PUBLIC_SUPABASE_URL` | Project URL |
+| `NEXT_PUBLIC_SUPABASE_ANON_KEY` | anon public key |
+| `SUPABASE_SERVICE_ROLE_KEY` | service_role key (**geheim**, alleen op de server) |
+| `RESEND_API_KEY` | je Resend-sleutel |
+| `MAIL_VAN` | bijvoorbeeld `StudieKompas <herinnering@jouwdomein.nl>` |
+| `CRON_SECRET` | een lange, zelf verzonnen tekst |
+
+Daarna **Deployments → … → Redeploy**.
+
+### Hoe de mails werken
+
+- Na het eerste inloggen vraagt de app **toestemming** (AVG): herinneringen voor open dagen en/of deadlines. De
+  vakjes staan bewust uit, want een vooraf aangevinkt vakje telt niet als toestemming. Wie ja zegt, krijgt meteen
+  een welkomstmail. Aanpassen kan altijd in het profiel.
+- Elke ochtend draait `/api/cron/herinnering` (zie `vercel.json`). Die stuurt automatisch:
+  - een herinnering **7 dagen en 1 dag** voor een open dag die je bij een favoriet hebt gepland;
+  - de **deadlines** uit `src/data/deadlines.ts`: numerus fixus (15 januari), Studielink (1 mei), kamer zoeken
+    (mei) en studiefinanciering bij DUO (juli).
+- Elke mail heeft een afmeldlink (ook met één klik in Gmail en Apple Mail). Geen mail wordt twee keer gestuurd
+  (tabel `verstuurde_mails`). Account verwijderen kan in het profiel.
+- Testen voor een bepaalde dag: open `/api/cron/herinnering?datum=2027-04-28` met de header
+  `Authorization: Bearer <CRON_SECRET>`.
 
 ---
 

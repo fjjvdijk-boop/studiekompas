@@ -1,93 +1,69 @@
-import { createClient } from "@supabase/supabase-js";
-import { datumTekst, plaatsNaam, telDagenOp, vandaag } from "@/lib/bereken";
+import { SITE_URL } from "@/lib/site";
+import { vandaag } from "@/lib/bereken";
 import { dataOpServer } from "@/lib/data-server";
-import type { Opleiding } from "@/lib/types";
+import { afmeldUrl, mailsVoorVandaag, verstuur, type GeplandeOpenDag, type MailSoort } from "@/lib/mail";
+import { beheerDb, claimMail, geefVrij, type MailProfiel } from "@/lib/supabase-server";
 
 export const dynamic = "force-dynamic";
-
-/** Hoeveel dagen van tevoren de herinnering wordt gestuurd */
-const DAGEN_VOORAF = 3;
+export const maxDuration = 60;
 
 /**
- * Dagelijkse taak (zie vercel.json): mailt iedereen die over 3 dagen naar een open dag gaat
- * (de datum die je zelf bij een favoriet hebt ingevuld).
+ * Dagelijkse taak (zie vercel.json). Stuurt iedereen MET toestemming de mails van vandaag:
+ * herinneringen voor geplande open dagen (7 dagen en 1 dag vooraf) en deadlines (Studielink, DUO, kamer).
  *
  * Nodig in Vercel → Settings → Environment Variables:
- *   CRON_SECRET, NEXT_PUBLIC_SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY, RESEND_API_KEY, MAIL_VAN (optioneel)
+ *   CRON_SECRET, NEXT_PUBLIC_SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY, RESEND_API_KEY, MAIL_VAN
+ * Handmatig testen voor één datum: /api/cron/herinnering?datum=2027-04-28 (met dezelfde Authorization-header).
  */
 export async function GET(req: Request) {
   const geheim = process.env.CRON_SECRET;
-  if (!geheim || req.headers.get("authorization") !== `Bearer ${geheim}`) {
+  if (!geheim || req.headers.get("authorization") !== `Bearer ${geheim}`)
     return Response.json({ fout: "Niet toegestaan" }, { status: 401 });
-  }
-  const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
-  const serviceKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
-  const resendKey = process.env.RESEND_API_KEY;
-  if (!url || !serviceKey || !resendKey) {
+  const db = beheerDb();
+  if (!db || !process.env.RESEND_API_KEY)
     return Response.json({ fout: "Supabase of Resend is niet ingesteld" }, { status: 500 });
-  }
 
-  const doel = telDagenOp(vandaag(), DAGEN_VOORAF);
-  // De service role key mag langs de beveiliging (row level security): alleen op de server gebruiken!
-  const db = createClient(url, serviceKey, { auth: { persistSession: false } });
-  const { data: favs, error } = await db.from("favorieten").select("user_id, opleiding_id").eq("open_dag", doel);
+  const url = new URL(req.url);
+  const dag = /^\d{4}-\d{2}-\d{2}$/.test(url.searchParams.get("datum") ?? "")
+    ? url.searchParams.get("datum")!
+    : vandaag();
+  const basis = SITE_URL || url.origin;
+
+  // Alleen mensen die ja hebben gezegd
+  const { data: profielen, error } = await db
+    .from("profielen")
+    .select("id, email, naam, mail_toestemming, mail_soorten, afmeld_token")
+    .eq("mail_toestemming", true)
+    .returns<MailProfiel[]>();
   if (error) return Response.json({ fout: error.message }, { status: 500 });
 
   const { perId } = dataOpServer();
-  const perGebruiker = new Map<string, Opleiding[]>();
-  for (const f of favs ?? []) {
-    const o = perId.get(f.opleiding_id);
-    if (o) perGebruiker.set(f.user_id, [...(perGebruiker.get(f.user_id) ?? []), o]);
-  }
-
   let verstuurd = 0;
   const fouten: string[] = [];
-  for (const [userId, opleidingen] of perGebruiker) {
-    const { data: u } = await db.auth.admin.getUserById(userId);
-    const email = u.user?.email;
+  for (const p of profielen ?? []) {
+    let email = p.email;
+    if (!email) email = (await db.auth.admin.getUserById(p.id)).data.user?.email ?? null;
     if (!email) continue;
-    const { data: profiel } = await db.from("profielen").select("naam").eq("id", userId).maybeSingle();
-    const titel =
-      opleidingen.length === 1
-        ? `Over ${DAGEN_VOORAF} dagen: open dag ${opleidingen[0].naam}`
-        : `Over ${DAGEN_VOORAF} dagen: ${opleidingen.length} open dagen`;
-    const res = await fetch("https://api.resend.com/emails", {
-      method: "POST",
-      headers: { Authorization: `Bearer ${resendKey}`, "Content-Type": "application/json" },
-      body: JSON.stringify({
-        from: process.env.MAIL_VAN ?? "StudieKompas <onboarding@resend.dev>",
-        to: email,
-        subject: titel,
-        html: mail(profiel?.naam ?? "", doel, opleidingen, new URL(req.url).origin),
-      }),
+
+    const { data: favs } = await db
+      .from("favorieten")
+      .select("opleiding_id, open_dag")
+      .eq("user_id", p.id)
+      .not("open_dag", "is", null);
+    const openDagen: GeplandeOpenDag[] = (favs ?? []).flatMap((f) => {
+      const o = perId.get(f.opleiding_id);
+      return o && f.open_dag ? [{ opleiding: o, datum: f.open_dag as string }] : [];
     });
-    if (res.ok) verstuurd++;
-    else fouten.push(String(res.status));
+
+    const ontvanger = { naam: p.naam, soorten: (p.mail_soorten ?? []) as MailSoort[], afmeldToken: p.afmeld_token };
+    for (const mail of mailsVoorVandaag(dag, ontvanger, openDagen, basis)) {
+      if (!(await claimMail(db, p.id, mail.sleutel))) continue;
+      const fout = await verstuur(email, mail, afmeldUrl(p.afmeld_token, basis));
+      if (fout) {
+        await geefVrij(db, p.id, mail.sleutel);
+        fouten.push(fout);
+      } else verstuurd++;
+    }
   }
-  return Response.json({ datum: doel, verstuurd, fouten });
-}
-
-const ontsnap = (s: string) =>
-  s.replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]!);
-
-function mail(naam: string, datum: string, items: Opleiding[], basis: string) {
-  const blokken = items
-    .map(
-      (o) => `
-      <tr><td style="padding:16px;border:1px solid #e3e6ef;border-radius:12px">
-        <div style="font-size:12px;color:#5b6478;text-transform:uppercase;letter-spacing:.04em">Open dag · ${o.niveau.toUpperCase()}</div>
-        <div style="font-size:17px;font-weight:600;margin:4px 0">${ontsnap(o.naam)}</div>
-        <div style="color:#5b6478">${ontsnap(o.instelling.naam)}, ${ontsnap(plaatsNaam(o.plaats.naam))}</div>
-        <a href="${basis}/opleiding/${o.id}" style="display:inline-block;margin-top:12px;color:#2541ff;font-weight:600">Bekijk in StudieKompas →</a>
-      </td></tr><tr><td style="height:10px"></td></tr>`,
-    )
-    .join("");
-  return `<!doctype html><html><body style="margin:0;background:#f5f6fa;font-family:system-ui,-apple-system,sans-serif;color:#0e1630">
-  <table width="100%" cellpadding="0" cellspacing="0"><tr><td align="center" style="padding:32px 16px">
-  <table width="100%" style="max-width:520px;background:#fff;border-radius:20px;padding:28px" cellpadding="0" cellspacing="0">
-    <tr><td style="font-size:20px;font-weight:600;color:#0b0d12;padding-bottom:16px;letter-spacing:-0.02em">StudieKompas</td></tr>
-    <tr><td style="font-size:16px;padding-bottom:16px">Hoi${naam ? " " + ontsnap(naam) : ""}! Op <strong>${datumTekst(datum)}</strong> ga je naar een open dag.</td></tr>
-    ${blokken}
-    <tr><td style="font-size:14px;color:#5b6478;padding-top:8px">Na afloop kun je in de app een cijfer en notitie geven. Veel plezier!</td></tr>
-  </table></td></tr></table></body></html>`;
+  return Response.json({ datum: dag, ontvangers: profielen?.length ?? 0, verstuurd, fouten });
 }

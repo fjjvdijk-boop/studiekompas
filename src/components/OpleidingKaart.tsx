@@ -53,11 +53,15 @@ export function OpleidingKaart({
       <div className="mt-auto flex flex-wrap items-end gap-x-5 gap-y-3 border-t border-line pt-3">
         <div>
           <p className="text-[11px] font-medium text-muted">{k.thuisMogelijk ? "Thuis wonend" : "Op kamer"}</p>
-          <p className="display text-lg tabular">{euro(k.advies)}</p>
+          <p className="display text-lg tabular">
+            {k.vanaf && <span className="text-xs font-medium text-muted">vanaf </span>}
+            {euro(k.advies)}
+          </p>
         </div>
         <div>
           <p className="text-[11px] font-medium text-muted">Zelf lenen</p>
           <p className={`display text-lg tabular ${geld.teLenen > 0 ? "" : "text-groen"}`}>
+            {k.vanaf && <span className="text-xs font-medium text-muted">vanaf </span>}
             {geld.teLenen > 0 ? euro(geld.teLenen) : "€ 0"}
           </p>
         </div>

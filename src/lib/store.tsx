@@ -4,6 +4,7 @@ import { createContext, useCallback, useContext, useEffect, useMemo, useRef, use
 import { STANDAARD_PROFIEL } from "@/data/instellingen";
 import { vandaag } from "./bereken";
 import { supabase } from "./supabase";
+import type { MailSoort } from "./mail";
 import type { Favoriet, Profiel, SectorId, Woonplaats } from "./types";
 
 const OPSLAG_SLEUTEL = "studiekompas:v1";
@@ -67,6 +68,14 @@ interface Opslag {
 interface Gebruiker {
   id: string;
   email: string;
+  /** Hoe je bent ingelogd: "google" of "email" */
+  via: string;
+}
+
+/** Toestemming voor e-mails. toestemming null = nog niet gevraagd */
+export interface MailInstelling {
+  toestemming: boolean | null;
+  soorten: MailSoort[];
 }
 
 interface StoreWaarde {
@@ -83,7 +92,12 @@ interface StoreWaarde {
   werkFavorietBij: (opleidingId: string, wijziging: Partial<Omit<Favoriet, "opleidingId">>) => Promise<void>;
   zetWoonplaats: (w: Woonplaats) => Promise<void>;
   stuurInloglink: (email: string) => Promise<{ fout?: string }>;
+  logInMetGoogle: () => Promise<{ fout?: string }>;
   logUit: () => Promise<void>;
+  verwijderAccount: () => Promise<{ fout?: string }>;
+  /** Alleen als je bent ingelogd */
+  mail: MailInstelling | null;
+  zetMail: (soorten: MailSoort[]) => Promise<{ fout?: string }>;
 }
 
 const StoreContext = createContext<StoreWaarde | null>(null);
@@ -119,6 +133,8 @@ interface ProfielRij {
   email: string;
   naam: string;
   data: Profiel | null;
+  mail_toestemming?: boolean | null;
+  mail_soorten?: string[] | null;
 }
 
 interface FavorietRij {
@@ -159,17 +175,25 @@ const favorietRij = (g: Gebruiker, f: Favoriet): FavorietRij => ({
   open_dag: f.openDag,
 });
 
-async function laadUitCloud(g: Gebruiker): Promise<Opslag> {
+async function laadUitCloud(g: Gebruiker): Promise<Opslag & { mail: MailInstelling }> {
   const [p, f] = await Promise.all([
     supabase!.from("profielen").select("*").eq("id", g.id).maybeSingle<ProfielRij>(),
     supabase!.from("favorieten").select("*").eq("user_id", g.id).returns<FavorietRij[]>(),
   ]);
-  return { profiel: p.data ? naarProfiel(p.data) : null, favorieten: (f.data ?? []).map(naarFavoriet) };
+  return {
+    profiel: p.data?.data ? naarProfiel(p.data) : null,
+    favorieten: (f.data ?? []).map(naarFavoriet),
+    mail: {
+      toestemming: p.data?.mail_toestemming ?? null,
+      soorten: (p.data?.mail_soorten ?? []) as MailSoort[],
+    },
+  };
 }
 
 export function StoreProvider({ children }: { children: React.ReactNode }) {
   const [geladen, setGeladen] = useState(false);
   const [gebruiker, setGebruiker] = useState<Gebruiker | null>(null);
+  const [mail, setMail] = useState<MailInstelling | null>(null);
   const [data, setData] = useState<Opslag>({ profiel: null, favorieten: [] });
   const dataRef = useRef(data);
   dataRef.current = data;
@@ -183,17 +207,25 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
     }
 
     let actief = true;
-    const koppel = async (sessie: { user: { id: string; email?: string } } | null) => {
+    const koppel = async (
+      sessie: { user: { id: string; email?: string; app_metadata?: { provider?: string } } } | null,
+    ) => {
       if (!sessie) {
         if (actief) {
           setGebruiker(null);
+          setMail(null);
           setData(leesLokaal());
           setGeladen(true);
         }
         return;
       }
-      const g = { id: sessie.user.id, email: sessie.user.email ?? "" };
-      let cloud = await laadUitCloud(g);
+      const g = {
+        id: sessie.user.id,
+        email: sessie.user.email ?? "",
+        via: sessie.user.app_metadata?.provider ?? "email",
+      };
+      const opgehaald = await laadUitCloud(g);
+      let cloud: Opslag = opgehaald;
       // Eerste keer ingelogd? Neem wat je zonder account had opgeslagen mee.
       const lokaal = leesLokaal();
       if (!cloud.profiel && cloud.favorieten.length === 0 && (lokaal.profiel || lokaal.favorieten.length)) {
@@ -204,6 +236,7 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
       }
       if (actief) {
         setGebruiker(g);
+        setMail(opgehaald.mail);
         setData(cloud);
         setGeladen(true);
       }
@@ -281,6 +314,57 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
     return error ? { fout: error.message } : {};
   }, []);
 
+  const logInMetGoogle = useCallback(async () => {
+    if (!supabase) return { fout: "Inloggen is nog niet ingesteld." };
+    const { error } = await supabase.auth.signInWithOAuth({
+      provider: "google",
+      options: { redirectTo: `${window.location.origin}/profiel` },
+    });
+    return error ? { fout: error.message } : {};
+  }, []);
+
+  /** Toestemming geven of intrekken. Bij een nieuw "ja" sturen we een welkomstmail. */
+  const zetMail = useCallback(
+    async (soorten: MailSoort[]) => {
+      if (!gebruiker || !supabase) return { fout: "Log eerst in." };
+      const toestemming = soorten.length > 0;
+      const eerder = mail?.toestemming === true;
+      const { error } = await supabase.from("profielen").upsert({
+        id: gebruiker.id,
+        email: gebruiker.email,
+        mail_toestemming: toestemming,
+        mail_soorten: soorten,
+        toestemming_op: new Date().toISOString(),
+      });
+      if (error) return { fout: error.message };
+      setMail({ toestemming, soorten });
+      if (toestemming && !eerder) {
+        const { data } = await supabase.auth.getSession();
+        const token = data.session?.access_token;
+        if (token) void fetch("/api/mail/welkom", { method: "POST", headers: { Authorization: `Bearer ${token}` } });
+      }
+      return {};
+    },
+    [gebruiker, mail],
+  );
+
+  const verwijderAccount = useCallback(async () => {
+    if (!supabase) return { fout: "Niet ingesteld" };
+    const { data } = await supabase.auth.getSession();
+    const token = data.session?.access_token;
+    if (!token) return { fout: "Log opnieuw in" };
+    const res = await fetch("/api/account/verwijderen", {
+      method: "POST",
+      headers: { Authorization: `Bearer ${token}` },
+    });
+    if (!res.ok) return { fout: ((await res.json().catch(() => ({}))) as { fout?: string }).fout ?? "Mislukt" };
+    try {
+      localStorage.removeItem(OPSLAG_SLEUTEL);
+    } catch {}
+    await supabase.auth.signOut();
+    return {};
+  }, []);
+
   const logUit = useCallback(async () => {
     await supabase?.auth.signOut();
   }, []);
@@ -299,9 +383,27 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
       werkFavorietBij,
       zetWoonplaats,
       stuurInloglink,
+      logInMetGoogle,
       logUit,
+      verwijderAccount,
+      mail,
+      zetMail,
     }),
-    [geladen, gebruiker, data, slaProfielOp, wisselFavoriet, werkFavorietBij, zetWoonplaats, stuurInloglink, logUit],
+    [
+      geladen,
+      gebruiker,
+      data,
+      slaProfielOp,
+      wisselFavoriet,
+      werkFavorietBij,
+      zetWoonplaats,
+      stuurInloglink,
+      logInMetGoogle,
+      logUit,
+      verwijderAccount,
+      mail,
+      zetMail,
+    ],
   );
 
   return <StoreContext.Provider value={waarde}>{children}</StoreContext.Provider>;

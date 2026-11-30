@@ -11,6 +11,7 @@ Bronnen:
   DUO Open Onderwijsdata (onderwijsdata.duo.nl), licentie CC0
   PDOK Locatieserver (api.pdok.nl), voor coördinaten van woonplaatsen
 """
+import hashlib
 import csv, hashlib, json, os, re, sys, urllib.request
 from collections import Counter, defaultdict
 from datetime import date
@@ -222,6 +223,46 @@ MBO_MERK = {
 }
 
 
+# Nyenrode Business Universiteit is een private (niet door de overheid bekostigde) universiteit en staat daarom
+# niet in de DUO-bestanden. Gegevens van nyenrode.nl (bekeken november 2026): BSc Business Administration
+# (voltijd, Engels, start medio augustus 2027, Breukelen of Amsterdam) en BSc Accountancy (deeltijd: vier dagen
+# werken bij een accountantskantoor, één dag college, Nederlands, start 23 augustus 2027, o.a. in Breukelen).
+# Adressen: Straatweg 25, Breukelen en Keizersgracht 285, Amsterdam. Het collegegeld staat niet openbaar op de
+# site; de app rekent met het wettelijke collegegeld als ondergrens en zegt dat erbij.
+PRIVAAT = [
+    {
+        "instelling": {"naam": "Nyenrode Business Universiteit", "soort": "wo", "url": "https://www.nyenrode.nl", "privaat": True},
+        "opleidingen": [
+            ("Business Administration", "BSc in Business Administration", "Breukelen", "EN", 3,
+             "https://www.nyenrode.nl/opleidingen/bachelor/business-administration"),
+            ("Business Administration", "BSc in Business Administration", "Amsterdam", "EN", 3,
+             "https://www.nyenrode.nl/opleidingen/bachelor/business-administration"),
+            ("Accountancy", "BSc in Accountancy (deeltijd, werken en leren)", "Breukelen", "NL", None,
+             "https://www.nyenrode.nl/opleidingen/bachelor/accountancy"),
+        ],
+    }
+]
+EXTRA_PLAATSEN = {
+    # PDOK Locatieserver: Straatweg 25, 3621BG Breukelen
+    "Breukelen": {"naam": "Breukelen", "provincie": "Utrecht", "lat": 52.1632, "lng": 5.0089},
+}
+
+
+def voeg_private_toe(opleidingen, plaatsen, instellingen):
+    for blok in PRIVAAT:
+        instellingen.append(blok["instelling"])
+        i = len(instellingen) - 1
+        for naam, eigen, plaats, taal, duur, url in blok["opleidingen"]:
+            p = next((k for k, x in enumerate(plaatsen) if x["naam"] == plaats), None)
+            if p is None:
+                plaatsen.append(EXTRA_PLAATSEN[plaats])
+                p = len(plaatsen) - 1
+            opleidingen.append([
+                "n" + hashlib.md5(f"{blok['instelling']['naam']}|{naam}|{plaats}".encode()).hexdigest()[:7],
+                naam, eigen, i, "wo", SECTOREN.index("economie"), p, None, duur, None, url, "", taal, False,
+            ])
+
+
 def main():
     download()
     docs, plaatsen_index = laad_woonplaatsen()
@@ -395,6 +436,10 @@ def main():
         instellingen = [oude_inst[i] for i in gebruikt_i]
         for o in opleidingen:
             o[3], o[6] = imap[o[3]], pmap[o[6]]
+
+    # ---------- private universiteiten die niet in de DUO-bestanden staan
+    if ALLEEN_WO:
+        voeg_private_toe(opleidingen, plaatsen, instellingen)
 
     # ---------- opschonen en wegschrijven
     ids = Counter(o[0] for o in opleidingen)

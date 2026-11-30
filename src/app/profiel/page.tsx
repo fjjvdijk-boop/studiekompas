@@ -2,7 +2,8 @@
 
 import Link from "next/link";
 import { useEffect, useState } from "react";
-import { Check, Cloud, HardDrive, LogOut, Mail } from "lucide-react";
+import { Bell, Check, Cloud, HardDrive, LogOut, Mail } from "lucide-react";
+import { MAIL_SOORTEN, type MailSoort } from "@/lib/mail";
 import { HOOFDRICHTINGEN, SECTOR } from "@/data/sectoren";
 import { euro, reistijdTekst } from "@/lib/bereken";
 import { useStore } from "@/lib/store";
@@ -12,7 +13,7 @@ import { DiplomaKiezer } from "@/components/DiplomaKiezer";
 import { WoonplaatsKiezer } from "@/components/WoonplaatsKiezer";
 
 export default function ProfielPagina() {
-  const { profiel, slaProfielOp, geladen, cloud, gebruiker, stuurInloglink, logUit } = useStore();
+  const { profiel, slaProfielOp, geladen } = useStore();
   const [p, setP] = useState<Profiel>(profiel);
   const [opgeslagen, setOpgeslagen] = useState(false);
 
@@ -189,7 +190,7 @@ export default function ProfielPagina() {
         </div>
 
         <aside className="space-y-8">
-          <Account cloud={cloud} email={gebruiker?.email ?? null} stuurInloglink={stuurInloglink} logUit={logUit} />
+          <Account />
           <div className="border-t border-line pt-5 text-sm text-muted">
             <h2 className="display mb-3 text-xl text-ink">Hoe werkt de match-score?</h2>
             <ul className="space-y-2">
@@ -242,93 +243,178 @@ function Blok({
   );
 }
 
-function Account({
-  cloud,
-  email,
-  stuurInloglink,
-  logUit,
-}: {
-  cloud: boolean;
-  email: string | null;
-  stuurInloglink: (e: string) => Promise<{ fout?: string }>;
-  logUit: () => Promise<void>;
-}) {
+function Account() {
+  const { cloud, gebruiker, stuurInloglink, logInMetGoogle, logUit, verwijderAccount, mail, zetMail } = useStore();
   const [invoer, setInvoer] = useState("");
   const [status, setStatus] = useState<string>("");
+  const [mailStatus, setMailStatus] = useState("");
 
   if (!cloud)
     return (
       <div className="kaart p-5">
-        <h2 className="flex items-center gap-2 font-medium">
+        <h2 className="flex items-center gap-2 font-semibold">
           <HardDrive className="h-4 w-4 text-ink" /> Opgeslagen op dit apparaat
         </h2>
         <p className="mt-1 text-sm text-muted">
-          Je profiel en favorieten staan alleen in deze browser. Je hebt geen account nodig.
+          Je profiel en favorieten staan alleen in deze browser. Inloggen en e-mailherinneringen werken zodra de
+          beheerder Supabase heeft ingesteld (zie de README).
         </p>
       </div>
     );
 
-  if (email)
+  if (gebruiker) {
+    const soorten = mail?.soorten ?? [];
+    const wissel = async (s: MailSoort) => {
+      const nieuw = soorten.includes(s) ? soorten.filter((x) => x !== s) : [...soorten, s];
+      setMailStatus("");
+      const r = await zetMail(nieuw);
+      setMailStatus(r.fout ?? "Opgeslagen");
+    };
     return (
-      <div className="kaart p-5">
-        <h2 className="flex items-center gap-2 font-medium">
-          <Cloud className="h-4 w-4 text-ink" /> Ingelogd
-        </h2>
-        <p className="mt-1 break-all text-sm text-muted">{email}</p>
-        <p className="mt-2 text-sm text-muted">
-          Je lijst staat op al je apparaten, en 3 dagen voor een geplande open dag krijg je een mail.
-        </p>
-        <button
-          type="button"
-          onClick={() => void logUit()}
-          className="mt-4 inline-flex items-center gap-2 rounded-full border border-line px-4 py-2 text-sm font-semibold hover:border-rood hover:text-rood"
-        >
-          <LogOut className="h-4 w-4" /> Uitloggen
-        </button>
+      <div className="kaart divide-y divide-line">
+        <div className="p-5">
+          <h2 className="flex items-center gap-2 font-semibold">
+            <Cloud className="h-4 w-4 text-ink" /> Ingelogd {gebruiker.via === "google" ? "met Google" : ""}
+          </h2>
+          <p className="mt-1 break-all text-sm text-muted">{gebruiker.email}</p>
+          <p className="mt-2 text-sm text-muted">Je profiel en lijst staan nu op al je apparaten.</p>
+        </div>
+        <div className="p-5">
+          <h3 className="flex items-center gap-2 font-semibold">
+            <Bell className="h-4 w-4 text-ink" /> E-mails
+          </h3>
+          <div className="mt-3 space-y-2">
+            {MAIL_SOORTEN.map((s) => (
+              <label key={s.id} className="flex cursor-pointer items-start gap-3 rounded-lg p-1.5 hover:bg-card-2">
+                <input
+                  type="checkbox"
+                  className="mt-0.5"
+                  checked={soorten.includes(s.id)}
+                  onChange={() => void wissel(s.id)}
+                />
+                <span className="text-sm">
+                  <span className="block font-medium">{s.titel}</span>
+                  <span className="text-muted">{s.tekst}</span>
+                </span>
+              </label>
+            ))}
+          </div>
+          <p className="mt-2 text-xs text-muted" role="status">
+            {mailStatus || (mail?.toestemming ? "Je krijgt de aangevinkte mails." : "Je krijgt geen mail van ons.")}
+          </p>
+        </div>
+        <div className="p-5">
+          <button
+            type="button"
+            onClick={() => void logUit()}
+            className="inline-flex min-h-10 items-center gap-2 rounded-md border border-line px-4 text-sm font-semibold hover:border-rood hover:text-rood"
+          >
+            <LogOut className="h-4 w-4" /> Uitloggen
+          </button>
+          <button
+            type="button"
+            onClick={async () => {
+              if (!window.confirm("Weet je het zeker? Je account, profiel en lijst worden definitief verwijderd."))
+                return;
+              const r = await verwijderAccount();
+              if (r.fout) setMailStatus(r.fout);
+            }}
+            className="mt-2 block min-h-10 text-sm text-muted underline hover:text-rood"
+          >
+            Account verwijderen
+          </button>
+        </div>
       </div>
     );
+  }
 
   return (
-    <form
-      className="kaart p-5"
-      onSubmit={async (e) => {
-        e.preventDefault();
-        setStatus("bezig");
-        const { fout } = await stuurInloglink(invoer.trim());
-        setStatus(fout ?? "verstuurd");
-      }}
-    >
-      <h2 className="flex items-center gap-2 font-medium">
-        <Mail className="h-4 w-4 text-ink" /> Inloggen met je e-mail
-      </h2>
+    <div className="kaart p-5">
+      <h2 className="font-semibold">Maak een account</h2>
       <p className="mt-1 text-sm text-muted">
-        Bewaar je lijst op al je apparaten en krijg een herinnering voor je open dagen. Wat je al hebt, neem je mee.
+        Bewaar je lijst op al je apparaten en krijg, als je wilt, een herinnering voor je open dagen en deadlines. Wat
+        je al hebt, neem je mee.
       </p>
+      <button
+        type="button"
+        onClick={async () => {
+          const r = await logInMetGoogle();
+          if (r.fout) setStatus(r.fout);
+        }}
+        className="mt-4 inline-flex min-h-12 w-full items-center justify-center gap-3 rounded-md border border-line bg-card font-semibold hover:border-ink/40"
+      >
+        <GoogleLogo /> Doorgaan met Google
+      </button>
+      <div className="my-4 flex items-center gap-3 text-xs text-muted">
+        <span className="h-px flex-1 bg-line" /> of met je e-mail <span className="h-px flex-1 bg-line" />
+      </div>
       {status === "verstuurd" ? (
-        <p className="mt-4 rounded-2xl bg-groen-soft p-3 text-sm text-groen" role="status">
+        <p className="rounded-xl bg-groen-soft p-3 text-sm text-groen" role="status">
           Check je mail en klik op de link om in te loggen.
         </p>
       ) : (
-        <>
+        <form
+          onSubmit={async (e) => {
+            e.preventDefault();
+            setStatus("bezig");
+            const { fout } = await stuurInloglink(invoer.trim());
+            setStatus(fout ?? "verstuurd");
+          }}
+        >
+          <label className="sr-only" htmlFor="inlog-email">
+            E-mailadres
+          </label>
           <input
+            id="inlog-email"
             type="email"
             required
             value={invoer}
             onChange={(e) => setInvoer(e.target.value)}
             placeholder="jij@voorbeeld.nl"
             autoComplete="email"
-            className="focus-ring mt-4 w-full rounded-2xl border border-line bg-card px-4 py-3 text-sm"
+            className="focus-ring w-full rounded-lg border border-line bg-card px-4 py-3 text-[15px]"
           />
           <button
             type="submit"
             disabled={status === "bezig"}
-            className="mt-2 w-full rounded-md bg-brand py-3 text-sm font-semibold text-white disabled:opacity-60"
+            className="mt-2 inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-md bg-brand font-semibold text-white disabled:opacity-60"
           >
-            {status === "bezig" ? "Versturen…" : "Stuur inloglink"}
+            <Mail className="h-4 w-4" /> {status === "bezig" ? "Versturen…" : "Stuur inloglink"}
           </button>
           {status && status !== "bezig" && <p className="mt-2 text-sm text-rood">{status}</p>}
-        </>
+        </form>
       )}
-    </form>
+      <p className="mt-3 text-xs text-muted">
+        Door in te loggen ga je akkoord met ons{" "}
+        <Link href="/privacy" className="underline">
+          privacybeleid
+        </Link>
+        . We mailen je alleen als je daar daarna zelf voor kiest.
+      </p>
+    </div>
+  );
+}
+
+/** Het officiële "G"-logo, zoals Google voorschrijft voor inlogknoppen */
+function GoogleLogo() {
+  return (
+    <svg viewBox="0 0 48 48" className="h-5 w-5" aria-hidden>
+      <path
+        fill="#FFC107"
+        d="M43.6 20.5H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.9 1.2 8 3.1l5.7-5.7C34.1 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.4-.4-3.5z"
+      />
+      <path
+        fill="#FF3D00"
+        d="m6.3 14.7 6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.9 1.2 8 3.1l5.7-5.7C34.1 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"
+      />
+      <path
+        fill="#4CAF50"
+        d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-7.9l-6.5 5C9.5 39.6 16.2 44 24 44z"
+      />
+      <path
+        fill="#1976D2"
+        d="M43.6 20.5H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C37 39.2 44 34 44 24c0-1.3-.1-2.4-.4-3.5z"
+      />
+    </svg>
   );
 }

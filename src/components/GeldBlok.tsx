@@ -27,10 +27,22 @@ export function GeldBlok({ kosten: k, thuis, jaren = 3 }: { kosten: Kosten; thui
 
   return (
     <div className="space-y-6">
+      {k.vanaf && (
+        <p className="rounded-xl border-l-4 border-oranje bg-oranje-soft p-4 text-sm text-ink">
+          <strong>Private universiteit.</strong> Het collegegeld is hier hoger dan het wettelijke collegegeld en staat
+          niet openbaar online. We rekenen daarom met het wettelijke bedrag als ondergrens: alle bedragen zijn{" "}
+          <strong>minimaal</strong> zo hoog. Vraag het echte collegegeld op bij de universiteit, en vraag ook naar
+          beurzen. Hoeveel collegegeldkrediet je bij DUO kunt lenen, hangt volgens DUO af van het soort collegegeld;
+          check bij DUO en de universiteit wat voor jou geldt.
+        </p>
+      )}
       <div className="grid gap-6 sm:grid-cols-2">
         <div>
           <p className="bovenschrift mb-2">Uitgaven per maand</p>
-          <p className="display mb-3 text-4xl tabular">{euro(g.kosten)}</p>
+          <p className="display mb-3 text-4xl tabular">
+            {k.vanaf && <span className="text-base font-medium text-muted">vanaf </span>}
+            {euro(g.kosten)}
+          </p>
           <Balk delen={uit} />
           <ul className="mt-4 space-y-1.5 text-sm">
             {uit.map((d) => (
@@ -44,7 +56,10 @@ export function GeldBlok({ kosten: k, thuis, jaren = 3 }: { kosten: Kosten; thui
         </div>
         <div>
           <p className="bovenschrift mb-2">Zo betaal je het</p>
-          <p className="display mb-3 text-4xl tabular">{euro(g.kosten)}</p>
+          <p className="display mb-3 text-4xl tabular">
+            {k.vanaf && <span className="text-base font-medium text-muted">vanaf </span>}
+            {euro(g.kosten)}
+          </p>
           <Balk delen={inkomsten} />
           <ul className="mt-4 space-y-1.5 text-sm">
             {inkomsten.map((d) => (
@@ -66,7 +81,10 @@ export function GeldBlok({ kosten: k, thuis, jaren = 3 }: { kosten: Kosten; thui
         </div>
         <div className="bg-card p-4">
           <p className="bovenschrift">Schuld na {jaren} jaar</p>
-          <p className="display mt-1 text-2xl tabular">{euro(schuld)}</p>
+          <p className="display mt-1 text-2xl tabular">
+            {k.vanaf && <span className="text-sm font-medium text-muted">vanaf </span>}
+            {euro(schuld)}
+          </p>
           <p className="text-xs text-muted">
             {g.teLenen > 0
               ? `${euro(g.teLenen)} per maand lenen, ${String(DUO.rente * 100).replace(".", ",")}% rente`

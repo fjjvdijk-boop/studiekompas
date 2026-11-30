@@ -42,3 +42,24 @@ create policy "eigen favorieten" on public.favorieten
   for all to authenticated
   using ((select auth.uid()) = user_id)
   with check ((select auth.uid()) = user_id);
+
+-- ---------------------------------------------------------------------------------------------
+-- E-mail: alleen met toestemming (AVG). null = nog niet gevraagd, true = ja, false = nee/afgemeld.
+alter table public.profielen add column if not exists mail_toestemming boolean;
+-- Welke mails: 'open_dagen' (herinnering voor je geplande open dagen), 'deadlines' (Studielink, DUO, kamer)
+alter table public.profielen add column if not exists mail_soorten text[] not null default '{}';
+-- Wanneer de toestemming is gegeven of ingetrokken (bewijs van toestemming)
+alter table public.profielen add column if not exists toestemming_op timestamptz;
+-- Geheime code voor de afmeldlink in elke mail (afmelden zonder in te loggen)
+alter table public.profielen add column if not exists afmeld_token uuid not null default gen_random_uuid();
+create unique index if not exists profielen_afmeld_token_idx on public.profielen (afmeld_token);
+
+-- Welke mail is al verstuurd, zodat niemand iets dubbel krijgt. Alleen de server (service role) mag hierin.
+create table if not exists public.verstuurde_mails (
+  user_id      uuid not null references auth.users (id) on delete cascade,
+  sleutel      text not null,
+  verstuurd_op timestamptz not null default now(),
+  primary key (user_id, sleutel)
+);
+alter table public.verstuurde_mails enable row level security;
+-- (geen policies: gewone gebruikers kunnen deze tabel niet lezen of schrijven)

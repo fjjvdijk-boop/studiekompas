@@ -231,7 +231,7 @@ function Story({ stap, setStap, a, setA, concept, setConcept, afronden, eerderGe
         </p>
         <p className="mt-3">
           Beantwoord zeven vragen en ontdek welke richting bij je past. Daarna nog een paar korte vragen, zodat we uit
-          alle 433 universitaire bachelors jouw <b>beste matches</b> kunnen halen.
+          alle universitaire bachelors jouw <b>beste matches</b> kunnen halen.
         </p>
         <p className="mt-3 text-[15px] opacity-70">Duurt zo&apos;n vier minuten.</p>
       </>
@@ -355,7 +355,7 @@ function Story({ stap, setStap, a, setA, concept, setConcept, afronden, eerderGe
     vraag = (
       <>
         <p>
-          Bedankt! We zoeken nu jouw <b>beste matches</b> uit 433 bachelors.
+          Bedankt! We zoeken nu jouw <b>beste matches</b> uit alle bachelors.
         </p>
         <div className="mt-4 h-1 overflow-hidden rounded-full bg-black/10">
           <div className="laadbalk h-full bg-brand" />

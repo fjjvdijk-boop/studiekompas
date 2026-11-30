@@ -32,6 +32,8 @@ export interface Instelling {
   naam: string;
   soort: Soort;
   url: string | null;
+  /** Private universiteit (geen overheidsgeld): hoger, eigen collegegeld */
+  privaat?: boolean;
 }
 
 export interface Opleiding {
