@@ -7,6 +7,7 @@ import { Navigatie } from "@/components/Navigatie";
 import { Voettekst } from "@/components/Voettekst";
 import { DataFout } from "@/components/DataFout";
 import { MailToestemming } from "@/components/MailToestemming";
+import { AppSchil } from "@/components/AppSchil";
 import { THEMA_SCRIPT } from "@/lib/thema-script";
 import { SITE_URL } from "@/lib/site";
 
@@ -18,6 +19,15 @@ export const metadata: Metadata = {
     "Alle universitaire bachelors van Nederland. Doe de studiekeuzetest, reken je studiefinanciering uit en vind een kamer.",
   applicationName: "StudieKompas",
   appleWebApp: { capable: true, title: "StudieKompas", statusBarStyle: "default" },
+  formatDetection: { telephone: false },
+  icons: {
+    icon: [
+      { url: "/icon.svg", type: "image/svg+xml" },
+      { url: "/icons/favicon-32.png", sizes: "32x32", type: "image/png" },
+    ],
+    apple: [{ url: "/icons/apple-touch-icon.png", sizes: "180x180" }],
+  },
+  other: { "mobile-web-app-capable": "yes" },
 };
 
 export const viewport: Viewport = {
@@ -41,7 +51,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           <Navigatie />
           <DataFout />
           <main className="mx-auto min-h-[100dvh] w-full max-w-7xl px-4 pb-32 pt-5 sm:px-6 md:pb-20 md:pt-8">
-            {children}
+            <AppSchil>{children}</AppSchil>
           </main>
           <Voettekst />
           <MailToestemming />

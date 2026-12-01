@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { BedDouble, Compass, Heart, Home, Search, UserRound, Wallet } from "lucide-react";
+import { tril } from "@/lib/app";
 import { Logo } from "./Logo";
 import { useStore } from "@/lib/store";
 import { ThemaKnop } from "./ThemaKnop";
@@ -106,10 +107,18 @@ export function Navigatie() {
                 <Link
                   href={href}
                   aria-current={is ? "page" : undefined}
-                  className={`relative flex flex-col items-center gap-1 pb-2 pt-2.5 text-[11px] ${is ? "text-ink" : "text-muted"}`}
+                  onClick={() => {
+                    tril();
+                    // Tik je op het tabblad waar je al bent? Dan terug naar boven, zoals in andere apps
+                    if (is) window.scrollTo({ top: 0, behavior: "smooth" });
+                  }}
+                  className={`flex flex-col items-center gap-0.5 pb-1.5 pt-2 text-[11px] ${is ? "font-semibold text-brand" : "text-muted"}`}
                 >
-                  {is && <span className="absolute inset-x-6 top-0 h-[2px] bg-brand" />}
-                  <Icoon className="h-5 w-5" strokeWidth={is ? 2 : 1.6} />
+                  <span
+                    className={`flex h-8 w-14 items-center justify-center rounded-full transition-colors ${is ? "bg-brand-soft" : ""}`}
+                  >
+                    <Icoon className="h-5 w-5" strokeWidth={is ? 2.2 : 1.7} />
+                  </span>
                   {label}
                 </Link>
               </li>

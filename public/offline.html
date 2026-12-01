@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#ffffff">
+<title>Geen internet · StudieKompas</title>
+<style>
+  :root { color-scheme: light dark; --bg:#fff; --ink:#0b0d12; --muted:#5a6170; --card:#f3f4f7; --brand:#2541ff; }
+  @media (prefers-color-scheme: dark) { :root { --bg:#0b0d12; --ink:#f2f4f8; --muted:#9aa1ae; --card:#1a1e27; --brand:#7d8dff; } }
+  body { margin:0; min-height:100dvh; display:flex; align-items:center; justify-content:center; background:var(--bg); color:var(--ink);
+         font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif; padding:24px; box-sizing:border-box; text-align:center; }
+  .rond { width:64px; height:64px; border-radius:50%; background:var(--card); display:flex; align-items:center; justify-content:center; margin:0 auto; }
+  h1 { font-size:28px; letter-spacing:-.02em; margin:20px 0 8px; }
+  p { color:var(--muted); line-height:1.55; max-width:340px; margin:0 auto; }
+  a, button { display:inline-flex; align-items:center; justify-content:center; min-height:48px; padding:0 22px; margin:28px 6px 0;
+              border-radius:8px; font-weight:600; font-size:16px; font-family:inherit; text-decoration:none; border:0; cursor:pointer; }
+  button { background:var(--brand); color:#fff; }
+  a { background:var(--card); color:var(--ink); }
+</style>
+</head>
+<body>
+<main>
+  <div class="rond" aria-hidden="true">
+    <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h.01M8.5 16.43a5 5 0 0 1 7 0M2 8.82a15 15 0 0 1 4.17-2.65M10.66 5c4.01-.36 8.14.9 11.34 3.76M16.85 11.25a10 10 0 0 1 2.22 1.68M5 13a10 10 0 0 1 5.24-2.76M2 2l20 20"/></svg>
+  </div>
+  <h1>Geen internet</h1>
+  <p>Deze pagina heb je nog niet eerder geopend, dus we hebben hem niet bewaard. Pagina's die je al hebt bekeken, je lijst en je profiel werken wel gewoon.</p>
+  <button onclick="location.reload()">Opnieuw proberen</button><a href="/">Naar het begin</a>
+</main>
+</body>
+</html>

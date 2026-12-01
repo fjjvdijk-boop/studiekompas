@@ -11,6 +11,7 @@ import { SECTOR_FOTO, type FotoSleutel } from "@/data/fotos";
 import { bereken } from "@/lib/bereken";
 import { useData } from "@/lib/data-client";
 import { useStore } from "@/lib/store";
+import { tril } from "@/lib/app";
 import type { Profiel, SectorId, TaalVoorkeur, Wonen } from "@/lib/types";
 import { DiplomaKiezer, diplomaCompleet } from "@/components/DiplomaKiezer";
 import { Foto, FotoBron } from "@/components/Foto";
@@ -193,6 +194,7 @@ function Story({ stap, setStap, a, setA, concept, setConcept, afronden, eerderGe
       if (bezig.current) return;
       bezig.current = true;
       setGekozen(i);
+      tril(12);
       actie();
       setTimeout(() => ga(nr + 1), 380);
     },

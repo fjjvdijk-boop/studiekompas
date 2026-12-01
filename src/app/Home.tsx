@@ -14,6 +14,7 @@ import { Foto, FotoBron } from "@/components/Foto";
 import { SECTOR_FOTO, STAD_FOTO } from "@/data/fotos";
 import { KaartSkelet, OpleidingKaart } from "@/components/OpleidingKaart";
 import { Kop } from "@/components/ui";
+import { InstallApp } from "@/components/InstallApp";
 
 export function Home({ stat }: { stat: Statistiek }) {
   const resultaten = useResultaten();
@@ -98,6 +99,10 @@ export function Home({ stat }: { stat: Statistiek }) {
           </div>
         ))}
       </dl>
+
+      <div className="lg:hidden">
+        <InstallApp />
+      </div>
 
       {/* ---------- MATCHES OF TEST ---------- */}
       {geladen && profiel.vragenlijstKlaar ? (

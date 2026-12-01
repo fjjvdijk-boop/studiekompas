@@ -3,7 +3,7 @@ import { Logo } from "./Logo";
 
 export function Voettekst() {
   return (
-    <footer className="mx-auto mb-20 max-w-7xl px-4 sm:px-6 lg:mb-0">
+    <footer className="voettekst mx-auto mb-20 max-w-7xl px-4 sm:px-6 lg:mb-0">
       <div className="flex flex-col gap-8 border-t border-line py-10 sm:flex-row sm:justify-between">
         <div className="max-w-sm">
           <div className="flex items-center gap-2.5">

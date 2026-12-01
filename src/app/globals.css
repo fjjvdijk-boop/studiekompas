@@ -371,6 +371,64 @@ input[type="range"].schuif::-moz-range-thumb {
   transform-origin: 50% 50%;
   animation: wiebel 6s ease-in-out infinite;
 }
+/* ---------------------------------------------------------------- app-gevoel */
+/* Zachte overgang tussen pagina's (alleen doorzichtigheid, zodat vaste schermen goed blijven staan) */
+@keyframes pagina-in {
+  from {
+    opacity: 0;
+  }
+}
+.pagina-in {
+  animation: pagina-in 0.22s ease-out backwards;
+}
+
+/* Knoppen, menu's en labels zijn geen tekst om te selecteren */
+button,
+nav,
+label,
+[role="button"] {
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+/* Tikfeedback op touchscreens: een knop veert even in */
+@media (hover: none) {
+  button:not(:disabled),
+  [role="button"],
+  a.kaart,
+  .tik {
+    transition: transform 0.12s ease;
+  }
+  button:not(:disabled):active,
+  [role="button"]:active,
+  a.kaart:active,
+  .tik:active {
+    transform: scale(0.97);
+  }
+}
+
+/* Geen automatisch inzoomen op de iPhone als je in een invoerveld tikt (dat gebeurt onder 16px) */
+@media (max-width: 640px) {
+  input:not([type="checkbox"]):not([type="radio"]):not([type="range"]),
+  select,
+  textarea {
+    font-size: 16px !important;
+  }
+}
+
+/* Als geïnstalleerde app: geen stuiterend scrollen, geen voettekst op de telefoon, foto's niet "vasthouden" */
+html.app-modus body {
+  overscroll-behavior-y: none;
+}
+html.app-modus img {
+  -webkit-touch-callout: none;
+}
+@media (max-width: 1023px) {
+  html.app-modus .voettekst {
+    display: none;
+  }
+}
+
 /* Story-quiz */
 @keyframes fade-in {
   from {
@@ -430,6 +488,7 @@ input[type="range"].schuif::-moz-range-thumb {
 }
 
 @media (prefers-reduced-motion: reduce) {
+  .pagina-in,
   .fade-in,
   .kenburns,
   .story-in,

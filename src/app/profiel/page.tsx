@@ -10,6 +10,7 @@ import { useStore } from "@/lib/store";
 import type { Profiel, TaalVoorkeur, Wonen } from "@/lib/types";
 import { PaginaKop, Schuif, Segment } from "@/components/ui";
 import { DiplomaKiezer } from "@/components/DiplomaKiezer";
+import { InstallApp } from "@/components/InstallApp";
 import { WoonplaatsKiezer } from "@/components/WoonplaatsKiezer";
 
 export default function ProfielPagina() {
@@ -191,6 +192,10 @@ export default function ProfielPagina() {
 
         <aside className="space-y-8">
           <Account />
+          <div className="kaart p-5">
+            <h2 className="mb-3 font-semibold">App</h2>
+            <InstallApp variant="vast" />
+          </div>
           <div className="border-t border-line pt-5 text-sm text-muted">
             <h2 className="display mb-3 text-xl text-ink">Hoe werkt de match-score?</h2>
             <ul className="space-y-2">
