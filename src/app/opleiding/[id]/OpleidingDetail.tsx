@@ -2,7 +2,18 @@
 
 import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
-import { ArrowLeft, ArrowUpRight, CalendarPlus, Check, Star, X } from "lucide-react";
+import {
+  ArrowLeft,
+  ArrowUpRight,
+  CalendarPlus,
+  Check,
+  CircleCheck,
+  CircleHelp,
+  CircleX,
+  Star,
+  TriangleAlert,
+  X,
+} from "lucide-react";
 import { SECTOR } from "@/data/sectoren";
 import { KAMER_PER_PLAATS } from "@/data/kamers";
 import {
@@ -148,7 +159,7 @@ export function OpleidingDetail({
           </div>
         </header>
 
-        <dl className="mt-12 grid grid-cols-2 border-y border-line sm:grid-cols-4">
+        <dl className="mt-10 grid grid-cols-2 gap-px overflow-hidden rounded-xl border border-line bg-line sm:grid-cols-4">
           {[
             [
               "Voertaal",
@@ -161,10 +172,7 @@ export function OpleidingDetail({
             ],
             ["Studiekeuzecheck", o.studiekeuzecheck ? "Verplicht" : "Niet verplicht"],
           ].map(([l, w], i) => (
-            <div
-              key={l}
-              className={`py-5 ${i % 2 ? "pl-5" : "pr-5"} ${i > 0 ? "sm:border-l sm:border-line sm:pl-5" : ""} ${i > 1 ? "border-t border-line sm:border-t-0" : ""}`}
-            >
+            <div key={l} className="bg-card px-4 py-4 sm:px-5">
               <dt className="bovenschrift">{l}</dt>
               <dd className="display mt-1 text-2xl tabular">{w}</dd>
               {i === 2 && (
@@ -222,8 +230,11 @@ export function OpleidingDetail({
                   {x.punten}/{x.max}
                 </span>
                 <span className="col-span-2 mt-1 text-sm text-muted">{x.uitleg}</span>
-                <span className="col-span-2 mt-2 h-[3px] bg-line">
-                  <span className="block h-full bg-ink" style={{ width: `${(x.punten / x.max) * 100}%` }} />
+                <span className="col-span-2 mt-2 h-1.5 overflow-hidden rounded-full bg-line">
+                  <span
+                    className="block h-full rounded-full bg-brand"
+                    style={{ width: `${(x.punten / x.max) * 100}%` }}
+                  />
                 </span>
               </li>
             ))}
@@ -447,10 +458,15 @@ export function OpleidingDetail({
 }
 
 const STATUS = {
-  ja: { kleur: "text-groen", rand: "border-groen", titel: "Je bent toelaatbaar" },
-  deficientie: { kleur: "text-oranje", rand: "border-oranje", titel: "Je mist een vak" },
-  nee: { kleur: "text-rood", rand: "border-rood", titel: "Niet direct toelaatbaar" },
-  onbekend: { kleur: "text-ink", rand: "border-ink", titel: "Check je toelating" },
+  ja: { kleur: "text-groen", vlak: "bg-groen-soft text-groen", icoon: CircleCheck, titel: "Je bent toelaatbaar" },
+  deficientie: {
+    kleur: "text-oranje",
+    vlak: "bg-oranje-soft text-oranje",
+    icoon: TriangleAlert,
+    titel: "Je mist een vak",
+  },
+  nee: { kleur: "text-rood", vlak: "bg-rood-soft text-rood", icoon: CircleX, titel: "Niet direct toelaatbaar" },
+  onbekend: { kleur: "text-ink", vlak: "bg-card-2 text-muted", icoon: CircleHelp, titel: "Check je toelating" },
 } as const;
 
 function ToelatingBlok({ t }: { t: Toelating; opleiding: Opleiding }) {
@@ -459,11 +475,16 @@ function ToelatingBlok({ t }: { t: Toelating; opleiding: Opleiding }) {
   const e = t.eisen;
   const vakken = jouwVakken(profiel);
   return (
-    <section className={`rounded-2xl border-2 p-5 sm:p-7 ${st.rand}`}>
+    <section className="kaart p-5 sm:p-7">
       <div className="grid gap-6 lg:grid-cols-[1fr_1.1fr]">
         <div>
-          <p className="bovenschrift mb-1">Toelating met jouw vakken</p>
-          <h2 className={`kop text-2xl sm:text-3xl ${st.kleur}`}>{st.titel}</h2>
+          <p className="bovenschrift mb-2">Toelating met jouw vakken</p>
+          <div className="flex items-center gap-3">
+            <span className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-full ${st.vlak}`}>
+              <st.icoon className="h-5 w-5" />
+            </span>
+            <h2 className={`kop text-2xl sm:text-[28px] ${st.kleur}`}>{st.titel}</h2>
+          </div>
           <p className="mt-2 text-[15px] text-muted">{t.reden}</p>
           {t.mist.length > 0 && (
             <ul className="mt-3 flex flex-wrap gap-2">

@@ -364,12 +364,12 @@ export function Zoeken({ totaal }: { totaal: number }) {
           )}
 
           {!gefilterd || !geladen ? (
-            <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
+            <div className="grid gap-4 sm:grid-cols-2 2xl:grid-cols-3">
               <KaartSkelet />
             </div>
           ) : gefilterd.length ? (
             <>
-              <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
+              <div className="grid gap-4 sm:grid-cols-2 2xl:grid-cols-3">
                 {gefilterd.slice(0, aantal).map((r, i) => (
                   <OpleidingKaart key={r.opleiding.id} r={r} index={i % PER_PAGINA} />
                 ))}

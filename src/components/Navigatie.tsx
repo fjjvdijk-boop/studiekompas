@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { useEffect, useState } from "react";
 import { BedDouble, Compass, Heart, Home, Search, UserRound, Wallet } from "lucide-react";
 import { tril } from "@/lib/app";
 import { Logo } from "./Logo";
@@ -36,25 +37,35 @@ export function Navigatie() {
   const { favorieten, profiel, heeftProfiel, geladen } = useStore();
   const aantal = favorieten.length;
   const initiaal = profiel.naam.trim().charAt(0).toUpperCase();
+  // Zodra je scrolt krijgt de menubalk een schaduwtje, zoals in een app
+  const [gescrold, setGescrold] = useState(false);
+  useEffect(() => {
+    const kijk = () => setGescrold(window.scrollY > 4);
+    kijk();
+    window.addEventListener("scroll", kijk, { passive: true });
+    return () => window.removeEventListener("scroll", kijk);
+  }, []);
 
   return (
     <>
-      <header className="sticky top-0 z-[1000] border-b border-line bg-bg/90 pt-[env(safe-area-inset-top)] backdrop-blur">
+      <header
+        className={`sticky top-0 z-[1000] border-b bg-bg/85 pt-[env(safe-area-inset-top)] backdrop-blur-md backdrop-saturate-150 transition-[box-shadow,border-color] duration-200 ${
+          gescrold ? "border-line shadow-[0_4px_20px_-12px_rgba(11,13,18,0.25)]" : "border-transparent"
+        }`}
+      >
         <div className="mx-auto flex h-16 max-w-7xl items-center gap-8 px-4 sm:px-6">
           <Link href="/" className="focus-ring flex items-center gap-2.5 rounded">
             <Logo className="h-7 w-7 text-ink" />
             <span className="display text-[21px] leading-none">StudieKompas</span>
           </Link>
-          <nav className="hidden flex-1 items-center gap-6 lg:flex" aria-label="Hoofdmenu">
+          <nav className="hidden flex-1 items-center gap-1 lg:flex" aria-label="Hoofdmenu">
             {DESKTOP.map(({ href, label }) => (
               <Link
                 key={href}
                 href={href}
                 aria-current={actief(pad, href) ? "page" : undefined}
-                className={`focus-ring relative py-5 text-sm transition-colors ${
-                  actief(pad, href)
-                    ? "text-ink after:absolute after:inset-x-0 after:bottom-0 after:h-[2px] after:bg-brand"
-                    : "text-muted hover:text-ink"
+                className={`focus-ring rounded-full px-3.5 py-2 text-sm font-medium transition-colors ${
+                  actief(pad, href) ? "bg-brand-soft text-brand" : "text-muted hover:bg-card-2 hover:text-ink"
                 }`}
               >
                 {label}
