@@ -466,6 +466,27 @@ html.app-modus img {
   }
 }
 
+/* 3D-kanteleffect (zie src/components/three/Kantel.tsx) */
+.kantel {
+  transform: rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg));
+  transform-style: preserve-3d;
+  transition: transform 0.25s cubic-bezier(0.2, 0.7, 0.2, 1);
+  will-change: transform;
+}
+.kantel:hover {
+  transition-duration: 0.08s;
+}
+.kantel-glans {
+  pointer-events: none;
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  opacity: var(--glans, 0);
+  transition: opacity 0.3s;
+  background: radial-gradient(circle at var(--gx, 50%) var(--gy, 50%), rgba(255, 255, 255, 0.28), transparent 55%);
+  mix-blend-mode: soft-light;
+}
+
 /* Story-quiz */
 @keyframes fade-in {
   from {

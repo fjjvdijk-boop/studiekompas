@@ -10,11 +10,13 @@ import { DUO, geldplaatje } from "@/lib/duo";
 import { useResultaten } from "@/lib/resultaten";
 import { useStore } from "@/lib/store";
 import type { Statistiek } from "@/lib/statistiek";
-import { Foto, FotoBron } from "@/components/Foto";
+import { Foto } from "@/components/Foto";
 import { SECTOR_FOTO, STAD_FOTO } from "@/data/fotos";
 import { KaartSkelet, OpleidingKaart } from "@/components/OpleidingKaart";
 import { Kop } from "@/components/ui";
 import { InstallApp } from "@/components/InstallApp";
+import { KompasVerhaal } from "@/components/three/KompasVerhaal";
+import { Kantel } from "@/components/three/Kantel";
 
 export function Home({ stat }: { stat: Statistiek }) {
   const resultaten = useResultaten();
@@ -49,44 +51,41 @@ export function Home({ stat }: { stat: Statistiek }) {
 
   return (
     <div className="space-y-16 sm:space-y-24">
-      {/* ---------- OPENING ---------- */}
-      <section className="volle-breedte relative -mt-5 overflow-hidden bg-black text-white sm:-mt-8">
-        <Foto
-          sleutel="campus"
-          className="kenburns absolute inset-0 h-full w-full object-cover"
-          sizes="100vw"
-          prioriteit
-        />
-        <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/30 to-black/10" aria-hidden />
-        <div className="absolute inset-0 bg-gradient-to-r from-black/60 via-black/20 to-transparent" aria-hidden />
-        <div className="relative mx-auto flex min-h-[520px] max-w-6xl flex-col justify-end px-4 pb-12 pt-32 sm:min-h-[620px] sm:px-6 sm:pb-16">
-          <p className="text-sm font-semibold text-white/85">Studiekeuze voor de universiteit · start september 2027</p>
-          <h1 className="mt-3 max-w-4xl text-[46px] font-bold leading-[0.98] tracking-tight sm:text-[84px]">
-            {geladen && profiel.naam ? `${profiel.naam}, welke studie past bij jou?` : "Welke studie past bij jou?"}
-          </h1>
-          <p className="mt-5 max-w-xl text-lg leading-relaxed text-white/85">
-            Alle {stat.totaal} universitaire bachelors van Nederland, met wat het je per maand kost, wat DUO betaalt en
-            hoe je aan een kamer komt.
-          </p>
-          <div className="mt-8 flex flex-wrap items-center gap-3">
-            <Link
-              href="/vragenlijst"
-              className="inline-flex items-center gap-2 rounded-md bg-brand px-6 py-3.5 font-semibold text-white hover:bg-brand-2"
-            >
-              {profiel.vragenlijstKlaar ? "Bekijk je uitslag" : "Doe de studietest"} <ArrowRight className="h-4 w-4" />
-            </Link>
-            <Link
-              href="/zoeken"
-              className="inline-flex items-center gap-2 rounded-md bg-white/15 px-6 py-3.5 font-semibold backdrop-blur hover:bg-white/25"
-            >
-              Alle bachelors
-            </Link>
-          </div>
-          <FotoBron sleutel="campus" className="mt-8 self-end text-[11px] text-white/60" />
-        </div>
-      </section>
+      {/* ---------- OPENING: 3D-kompas dat meescrolt ---------- */}
+      <KompasVerhaal
+        stappen={[
+          {
+            label: "Studiekeuze",
+            titel:
+              geladen && profiel.naam ? `${profiel.naam}, welke studie past bij jou?` : "Welke studie past bij jou?",
+            tekst: `Alle ${stat.totaal} universitaire bachelors van Nederland, met wat het je per maand kost, wat DUO betaalt en hoe je aan een kamer komt.`,
+            knoppen: [
+              {
+                label: profiel.vragenlijstKlaar ? "Bekijk je uitslag" : "Doe de studietest",
+                href: "/vragenlijst",
+                hoofd: true,
+              },
+              { label: "Alle bachelors", href: "/zoeken" },
+            ],
+          },
+          {
+            label: "Geld & DUO",
+            titel: "Zie wat het je kost.",
+            tekst:
+              "Huur, collegegeld, basisbeurs en lening: per opleiding uitgerekend met de bedragen van DUO voor september 2027. Inclusief je studieschuld en wat je later terugbetaalt.",
+            knoppen: [{ label: "Reken het uit", href: "/geld", hoofd: true }],
+          },
+          {
+            label: "Kamer vinden",
+            titel: "En vind je kamer.",
+            tekst:
+              "Huur en wachttijd per studentenstad, en een stappenplan om op tijd te beginnen. Inschrijven kan al vanaf je zestiende.",
+            knoppen: [{ label: "Naar het stappenplan", href: "/kamer", hoofd: true }],
+          },
+        ]}
+      />
 
-      <dl className="relative z-10 -mt-8 grid grid-cols-2 gap-px overflow-hidden rounded-xl border border-line bg-line sm:-mt-14 sm:grid-cols-4">
+      <dl className="relative z-10 grid grid-cols-2 gap-px overflow-hidden rounded-xl border border-line bg-line sm:grid-cols-4">
         {[
           [String(stat.totaal), "universitaire bachelors"],
           [String(stat.instellingen.length), "universiteiten en instellingen"],
@@ -180,24 +179,25 @@ export function Home({ stat }: { stat: Statistiek }) {
         <Kop label="Tien richtingen" titel="Waar wil je meer over weten?" />
         <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
           {HOOFDRICHTINGEN.map((s) => (
-            <Link
-              key={s}
-              href={`/zoeken?sector=${s}`}
-              className="group relative block aspect-[4/5] overflow-hidden rounded-xl bg-black text-white"
-            >
-              <Foto
-                sleutel={SECTOR_FOTO[s]}
-                className="absolute inset-0 h-full w-full object-cover transition-transform duration-700 group-hover:scale-105"
-                sizes="(min-width: 1024px) 230px, 50vw"
-              />
-              <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/20 to-transparent" />
-              <div className="absolute inset-x-0 bottom-0 p-3 sm:p-3.5">
-                <p className="afbreken text-[15px] font-bold leading-tight tracking-tight sm:text-[17px]">
-                  {SECTOR[s].naam}
-                </p>
-                <p className="mt-0.5 text-xs text-white/75">{stat.perSector[s] ?? 0} bachelors</p>
-              </div>
-            </Link>
+            <Kantel key={s} className="rounded-xl">
+              <Link
+                href={`/zoeken?sector=${s}`}
+                className="group relative block aspect-[4/5] overflow-hidden rounded-xl bg-black text-white"
+              >
+                <Foto
+                  sleutel={SECTOR_FOTO[s]}
+                  className="absolute inset-0 h-full w-full object-cover transition-transform duration-700 group-hover:scale-105"
+                  sizes="(min-width: 1024px) 230px, 50vw"
+                />
+                <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/20 to-transparent" />
+                <div className="absolute inset-x-0 bottom-0 p-3 sm:p-3.5">
+                  <p className="afbreken text-[15px] font-bold leading-tight tracking-tight sm:text-[17px]">
+                    {SECTOR[s].naam}
+                  </p>
+                  <p className="mt-0.5 text-xs text-white/75">{stat.perSector[s] ?? 0} bachelors</p>
+                </div>
+              </Link>
+            </Kantel>
           ))}
         </div>
       </section>
@@ -264,19 +264,22 @@ export function Home({ stat }: { stat: Statistiek }) {
         <Kop label="Waar kun je heen?" titel="Universiteiten" actie={{ href: "/kaart", label: "Op de kaart" }} />
         <div className="scroll-x -mx-4 mb-8 flex snap-x gap-3 overflow-x-auto px-4 sm:mx-0 sm:grid sm:grid-cols-3 sm:px-0 lg:grid-cols-4">
           {Object.entries(STAD_FOTO).map(([stad, f]) => (
-            <Link
-              key={stad}
-              href={`/plaats/${plaatsSlug(stad)}`}
-              className="group relative block aspect-[4/3] w-[70vw] shrink-0 snap-start overflow-hidden rounded-xl bg-black text-white sm:w-auto"
-            >
-              <Foto
-                sleutel={f}
-                className="absolute inset-0 h-full w-full object-cover transition-transform duration-700 group-hover:scale-105"
-                sizes="(min-width: 1024px) 280px, 70vw"
-              />
-              <div className="absolute inset-0 bg-gradient-to-t from-black/75 to-transparent" />
-              <p className="absolute bottom-3 left-3.5 text-lg font-bold tracking-tight">{plaatsNaam(stad)}</p>
-            </Link>
+            <div key={stad} className="w-[70vw] shrink-0 snap-start sm:w-auto">
+              <Kantel className="rounded-xl">
+                <Link
+                  href={`/plaats/${plaatsSlug(stad)}`}
+                  className="group relative block aspect-[4/3] overflow-hidden rounded-xl bg-black text-white"
+                >
+                  <Foto
+                    sleutel={f}
+                    className="absolute inset-0 h-full w-full object-cover transition-transform duration-700 group-hover:scale-105"
+                    sizes="(min-width: 1024px) 280px, 70vw"
+                  />
+                  <div className="absolute inset-0 bg-gradient-to-t from-black/75 to-transparent" />
+                  <p className="absolute bottom-3 left-3.5 text-lg font-bold tracking-tight">{plaatsNaam(stad)}</p>
+                </Link>
+              </Kantel>
+            </div>
           ))}
         </div>
         <ul className="grid sm:grid-cols-2 lg:grid-cols-3 sm:gap-x-8">
