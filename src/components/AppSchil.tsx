@@ -14,6 +14,33 @@ export function AppSchil({ children }: { children: React.ReactNode }) {
   const [offline, setOffline] = useState(false);
   const [update, setUpdate] = useState<ServiceWorker | null>(null);
 
+  // Blokken onder de vouw glijden zacht in beeld zodra je ernaartoe scrolt
+  useEffect(() => {
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const io = new IntersectionObserver(
+      (items) => {
+        for (const i of items)
+          if (i.isIntersecting) {
+            i.target.classList.add("onthul-in");
+            io.unobserve(i.target);
+          }
+      },
+      { rootMargin: "0px 0px -8% 0px", threshold: 0.05 },
+    );
+    const t = setTimeout(() => {
+      const hoogte = window.innerHeight;
+      document.querySelectorAll<HTMLElement>("main section:not([data-vast]), main .onthul-mij").forEach((el) => {
+        if (el.getBoundingClientRect().top < hoogte * 0.92 || el.closest("[data-vast]")) return;
+        el.classList.add("onthul");
+        io.observe(el);
+      });
+    }, 60);
+    return () => {
+      clearTimeout(t);
+      io.disconnect();
+    };
+  }, [pad]);
+
   useEffect(() => {
     if (isApp()) document.documentElement.classList.add("app-modus");
 

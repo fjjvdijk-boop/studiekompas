@@ -19,7 +19,8 @@ export function Kantel({
 
   const beweeg = (e: React.PointerEvent<HTMLDivElement>) => {
     const el = ref.current;
-    if (!el || e.pointerType !== "mouse" || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    if (!el || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    if (e.pointerType !== "mouse" && e.buttons === 0) return; // vinger: alleen terwijl je drukt
     const r = el.getBoundingClientRect();
     const x = (e.clientX - r.left) / r.width; // 0–1
     const y = (e.clientY - r.top) / r.height;
@@ -39,7 +40,15 @@ export function Kantel({
 
   return (
     <div className="[perspective:900px]">
-      <div ref={ref} onPointerMove={beweeg} onPointerLeave={los} className={`kantel relative ${className}`}>
+      <div
+        ref={ref}
+        onPointerMove={beweeg}
+        onPointerDown={beweeg}
+        onPointerLeave={los}
+        onPointerUp={los}
+        onPointerCancel={los}
+        className={`kantel relative ${className}`}
+      >
         {children}
         <span className="kantel-glans" aria-hidden />
       </div>

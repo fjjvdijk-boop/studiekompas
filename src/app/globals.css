@@ -466,6 +466,35 @@ html.app-modus img {
   }
 }
 
+/* Inglijden bij scrollen (zie AppSchil) */
+.onthul {
+  opacity: 0;
+  transform: translateY(28px) scale(0.985);
+  transition:
+    opacity 0.7s cubic-bezier(0.2, 0.7, 0.2, 1),
+    transform 0.7s cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+.onthul.onthul-in {
+  opacity: 1;
+  transform: none;
+}
+
+/* Tabblad wipt even op als je erop tikt */
+@keyframes wip {
+  0% {
+    transform: scale(1);
+  }
+  40% {
+    transform: scale(1.18) translateY(-2px);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+.wip {
+  animation: wip 0.35s cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+
 /* 3D-kanteleffect (zie src/components/three/Kantel.tsx) */
 .kantel {
   transform: rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg));

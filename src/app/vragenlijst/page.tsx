@@ -17,6 +17,15 @@ import { DiplomaKiezer, diplomaCompleet } from "@/components/DiplomaKiezer";
 import { Foto, FotoBron } from "@/components/Foto";
 import { KaartSkelet, OpleidingKaart } from "@/components/OpleidingKaart";
 import { WoonplaatsKiezer } from "@/components/WoonplaatsKiezer";
+import type { KompasBesturing } from "@/components/three/Kompas3D";
+
+// Het 3D-kompas dat "zoekt" terwijl we je matches berekenen
+const Kompas3D = dynamic(() => import("@/components/three/Kompas3D"), { ssr: false });
+
+function ZoekKompas() {
+  const besturing = useRef<KompasBesturing>({ voortgang: 0, naaldDoel: null, rustig: false, zoeken: true });
+  return <Kompas3D besturing={besturing} stofjes />;
+}
 
 const KompasRadar = dynamic(() => import("@/components/KompasRadar"), {
   ssr: false,
@@ -201,10 +210,15 @@ function Story({ stap, setStap, a, setA, concept, setConcept, afronden, eerderGe
     [ga, nr],
   );
 
+  // Het 3D-kompas alvast laden tijdens de laatste vragen, zodat het meteen draait
+  useEffect(() => {
+    if (stap === "inkomen" || stap === "lenen") void import("@/components/three/Kompas3D");
+  }, [stap]);
+
   // Berekenen-scherm: even laten zien, dan de uitslag
   useEffect(() => {
     if (stap !== "rekenen") return;
-    const t = setTimeout(afronden, 1800);
+    const t = setTimeout(afronden, 2600);
     return () => clearTimeout(t);
   }, [stap, afronden]);
 
@@ -454,6 +468,12 @@ function Story({ stap, setStap, a, setA, concept, setConcept, afronden, eerderGe
 
           {inhoud && (
             <div className="mt-5 rounded-md bg-white/92 p-4 text-[15px] shadow-lg backdrop-blur-md">{inhoud}</div>
+          )}
+
+          {stap === "rekenen" && (
+            <div className="relative mt-2 min-h-[260px] flex-1" aria-hidden>
+              <ZoekKompas />
+            </div>
           )}
 
           {opties.length > 0 && (

@@ -4,6 +4,7 @@ import { Canvas, useFrame, useThree } from "@react-three/fiber";
 import { useEffect, useMemo, useRef } from "react";
 import * as THREE from "three";
 import { RoomEnvironment } from "three/examples/jsm/environments/RoomEnvironment.js";
+import { tril } from "@/lib/app";
 
 /**
  * Een echt 3D-kompas (Three.js), live in de browser getekend.
@@ -18,6 +19,57 @@ export interface KompasBesturing {
   naaldDoel: number | null;
   /** Minder beweging (instelling van het apparaat) */
   rustig: boolean;
+  /** Kanteling van de telefoon (radialen), uit de bewegingssensor; null = geen sensor */
+  kantel?: { x: number; z: number } | null;
+  /** De naald draait rond, alsof het kompas zoekt (bijv. tijdens het berekenen) */
+  zoeken?: boolean;
+}
+
+/** Zwevende lichtdeeltjes rond het kompas: maakt de scène levendiger */
+function Stofjes({ aantal = 160 }: { aantal?: number }) {
+  const ref = useRef<THREE.Points>(null);
+  const [geometrie, textuur] = useMemo(() => {
+    const posities = new Float32Array(aantal * 3);
+    for (let i = 0; i < aantal; i++) {
+      // Willekeurig in een dikke schil rond het kompas (vaste "willekeur", zodat het elke keer hetzelfde is)
+      const t = (i * 2.399963) % (Math.PI * 2);
+      const h = ((i * 0.618034) % 1) * 2 - 1;
+      const r = 1.7 + ((i * 0.7548) % 1) * 1.8;
+      const ring = Math.sqrt(1 - h * h);
+      posities.set([Math.cos(t) * ring * r, h * r * 0.7, Math.sin(t) * ring * r], i * 3);
+    }
+    const g = new THREE.BufferGeometry();
+    g.setAttribute("position", new THREE.BufferAttribute(posities, 3));
+    const c = document.createElement("canvas");
+    c.width = c.height = 64;
+    const ctx = c.getContext("2d")!;
+    const verloop = ctx.createRadialGradient(32, 32, 0, 32, 32, 32);
+    verloop.addColorStop(0, "rgba(255,255,255,1)");
+    verloop.addColorStop(0.35, "rgba(190,205,255,0.55)");
+    verloop.addColorStop(1, "rgba(190,205,255,0)");
+    ctx.fillStyle = verloop;
+    ctx.fillRect(0, 0, 64, 64);
+    return [g, new THREE.CanvasTexture(c)];
+  }, [aantal]);
+  useFrame((state) => {
+    const p = ref.current;
+    if (!p) return;
+    p.rotation.y = state.clock.elapsedTime * 0.05;
+    p.position.y = Math.sin(state.clock.elapsedTime * 0.4) * 0.08;
+  });
+  return (
+    <points ref={ref} geometry={geometrie}>
+      <pointsMaterial
+        map={textuur}
+        size={0.09}
+        sizeAttenuation
+        transparent
+        depthWrite={false}
+        blending={THREE.AdditiveBlending}
+        opacity={0.85}
+      />
+    </points>
+  );
 }
 
 /** Naaldrichting per stap van het verhaal (radialen, 0 = noord) */
@@ -131,6 +183,7 @@ function Kompas({ besturing }: { besturing: React.RefObject<KompasBesturing> }) 
     const el = gl.domElement;
     const d = draai.current;
     const neer = (e: PointerEvent) => {
+      tril(10);
       d.slepen = true;
       d.vorigeX = e.clientX;
       el.style.cursor = "grabbing";
@@ -175,8 +228,17 @@ function Kompas({ besturing }: { besturing: React.RefObject<KompasBesturing> }) 
     }
     // Scrollen: het kompas draait een stuk en kantelt naar je toe
     g.rotation.y = d.y + p * Math.PI * 1.6;
-    g.rotation.x = THREE.MathUtils.lerp(g.rotation.x, 0.15 + Math.sin(p * Math.PI) * 0.3, 1 - Math.pow(0.001, dt));
-    g.rotation.z = Math.sin(state.clock.elapsedTime * 0.6) * (b.rustig ? 0 : 0.04);
+    const k = b.kantel ?? { x: 0, z: 0 };
+    g.rotation.x = THREE.MathUtils.lerp(
+      g.rotation.x,
+      0.15 + Math.sin(p * Math.PI) * 0.3 + k.x,
+      1 - Math.pow(0.001, dt),
+    );
+    g.rotation.z = THREE.MathUtils.lerp(
+      g.rotation.z,
+      Math.sin(state.clock.elapsedTime * 0.6) * (b.rustig ? 0 : 0.04) + k.z,
+      1 - Math.pow(0.001, dt),
+    );
     g.position.y = Math.sin(state.clock.elapsedTime * 0.9) * (b.rustig ? 0 : 0.05);
 
     // Camera komt iets dichterbij in het midden van het verhaal
@@ -187,6 +249,13 @@ function Kompas({ besturing }: { besturing: React.RefObject<KompasBesturing> }) 
     camera.lookAt(0, 0, 0);
 
     // De naald: veerend naar zijn doel (muis, of de hoek van de huidige stap), tegen de draai van het kompas in
+    if (b.zoeken) {
+      // Zoeken: de naald draait snel rond en schommelt
+      d.naaldSnelheid = THREE.MathUtils.lerp(d.naaldSnelheid, 9 + Math.sin(state.clock.elapsedTime * 3) * 4, dt * 3);
+      d.naaldHoek += d.naaldSnelheid * dt;
+      n.rotation.y = -d.naaldHoek;
+      return;
+    }
     const stap = Math.min(STAP_HOEKEN.length - 1, Math.floor(p * STAP_HOEKEN.length));
     const doel = (b.naaldDoel ?? STAP_HOEKEN[stap]) - g.rotation.y;
     let verschil = doel - d.naaldHoek;
@@ -256,9 +325,12 @@ function Kompas({ besturing }: { besturing: React.RefObject<KompasBesturing> }) 
 export default function Kompas3D({
   besturing,
   actief = true,
+  stofjes = true,
 }: {
   besturing: React.RefObject<KompasBesturing>;
   actief?: boolean;
+  /** Zwevende lichtdeeltjes rond het kompas */
+  stofjes?: boolean;
 }) {
   return (
     <Canvas
@@ -276,6 +348,7 @@ export default function Kompas3D({
       <directionalLight position={[-4, 2, -3]} intensity={0.6} color="#9fb0ff" />
       <Omgeving />
       <Kompas besturing={besturing} />
+      {stofjes && <Stofjes />}
     </Canvas>
   );
 }

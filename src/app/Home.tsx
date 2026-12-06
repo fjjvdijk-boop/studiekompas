@@ -65,7 +65,7 @@ export function Home({ stat }: { stat: Statistiek }) {
                 href: "/vragenlijst",
                 hoofd: true,
               },
-              { label: "Alle bachelors", href: "/zoeken" },
+              { label: "Alle bachelors", kort: "Zoeken", href: "/zoeken" },
             ],
           },
           {
@@ -177,27 +177,29 @@ export function Home({ stat }: { stat: Statistiek }) {
       {/* ---------- RICHTINGEN ---------- */}
       <section>
         <Kop label="Tien richtingen" titel="Waar wil je meer over weten?" />
-        <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
+        <div className="scroll-x -mx-4 flex snap-x snap-mandatory gap-3 overflow-x-auto px-4 pb-2 sm:mx-0 sm:grid sm:grid-cols-3 sm:overflow-visible sm:px-0 sm:pb-0 lg:grid-cols-5">
           {HOOFDRICHTINGEN.map((s) => (
-            <Kantel key={s} className="rounded-xl">
-              <Link
-                href={`/zoeken?sector=${s}`}
-                className="group relative block aspect-[4/5] overflow-hidden rounded-xl bg-black text-white"
-              >
-                <Foto
-                  sleutel={SECTOR_FOTO[s]}
-                  className="absolute inset-0 h-full w-full object-cover transition-transform duration-700 group-hover:scale-105"
-                  sizes="(min-width: 1024px) 230px, 50vw"
-                />
-                <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/20 to-transparent" />
-                <div className="absolute inset-x-0 bottom-0 p-3 sm:p-3.5">
-                  <p className="afbreken text-[15px] font-bold leading-tight tracking-tight sm:text-[17px]">
-                    {SECTOR[s].naam}
-                  </p>
-                  <p className="mt-0.5 text-xs text-white/75">{stat.perSector[s] ?? 0} bachelors</p>
-                </div>
-              </Link>
-            </Kantel>
+            <div key={s} className="w-[44vw] max-w-[220px] shrink-0 snap-start sm:w-auto sm:max-w-none">
+              <Kantel className="rounded-xl">
+                <Link
+                  href={`/zoeken?sector=${s}`}
+                  className="group relative block aspect-[4/5] overflow-hidden rounded-xl bg-black text-white"
+                >
+                  <Foto
+                    sleutel={SECTOR_FOTO[s]}
+                    className="absolute inset-0 h-full w-full object-cover transition-transform duration-700 group-hover:scale-105"
+                    sizes="(min-width: 1024px) 230px, 50vw"
+                  />
+                  <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/20 to-transparent" />
+                  <div className="absolute inset-x-0 bottom-0 p-3 sm:p-3.5">
+                    <p className="afbreken text-[15px] font-bold leading-tight tracking-tight sm:text-[17px]">
+                      {SECTOR[s].naam}
+                    </p>
+                    <p className="mt-0.5 text-xs text-white/75">{stat.perSector[s] ?? 0} bachelors</p>
+                  </div>
+                </Link>
+              </Kantel>
+            </div>
           ))}
         </div>
       </section>
@@ -262,7 +264,7 @@ export function Home({ stat }: { stat: Statistiek }) {
       {/* ---------- UNIVERSITEITEN ---------- */}
       <section>
         <Kop label="Waar kun je heen?" titel="Universiteiten" actie={{ href: "/kaart", label: "Op de kaart" }} />
-        <div className="scroll-x -mx-4 mb-8 flex snap-x gap-3 overflow-x-auto px-4 sm:mx-0 sm:grid sm:grid-cols-3 sm:px-0 lg:grid-cols-4">
+        <div className="scroll-x -mx-4 mb-8 flex snap-x snap-mandatory gap-3 overflow-x-auto px-4 sm:mx-0 sm:grid sm:grid-cols-3 sm:px-0 lg:grid-cols-4">
           {Object.entries(STAD_FOTO).map(([stad, f]) => (
             <div key={stad} className="w-[70vw] shrink-0 snap-start sm:w-auto">
               <Kantel className="rounded-xl">

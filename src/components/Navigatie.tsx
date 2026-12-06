@@ -126,7 +126,8 @@ export function Navigatie() {
                   className={`flex flex-col items-center gap-0.5 pb-1.5 pt-2 text-[11px] ${is ? "font-semibold text-brand" : "text-muted"}`}
                 >
                   <span
-                    className={`flex h-8 w-14 items-center justify-center rounded-full transition-colors ${is ? "bg-brand-soft" : ""}`}
+                    key={is ? pad : "uit"}
+                    className={`flex h-8 w-14 items-center justify-center rounded-full transition-colors ${is ? "wip bg-brand-soft" : ""}`}
                   >
                     <Icoon className="h-5 w-5" strokeWidth={is ? 2.2 : 1.7} />
                   </span>
