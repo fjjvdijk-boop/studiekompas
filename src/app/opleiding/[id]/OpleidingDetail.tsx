@@ -52,6 +52,13 @@ export function OpleidingDetail({
   const [thuis, setThuis] = useState(k.thuisMogelijk);
   useEffect(() => setThuis(k.thuisMogelijk), [k.thuisMogelijk]);
   const fav = favorieten.find((f) => f.opleidingId === o.id);
+  // De actiebalk schuift weg als je helemaal onderaan bent (dan zit hij de voettekst niet in de weg)
+  const [onderaan, setOnderaan] = useState(false);
+  useEffect(() => {
+    const kijk = () => setOnderaan(window.innerHeight + window.scrollY > document.documentElement.scrollHeight - 160);
+    window.addEventListener("scroll", kijk, { passive: true });
+    return () => window.removeEventListener("scroll", kijk);
+  }, []);
 
   const andere = useMemo(
     () =>
@@ -84,6 +91,32 @@ export function OpleidingDetail({
 
   return (
     <div className="space-y-16">
+      {/* Telefoon en tablet: vaste actiebalk onderin, boven de menubalk (zoals in een app) */}
+      <div
+        className={`fixed inset-x-0 bottom-[calc(3.9rem+env(safe-area-inset-bottom))] z-[900] border-t border-line bg-bg/90 px-4 py-2.5 backdrop-blur-md backdrop-saturate-150 transition-transform duration-300 lg:hidden ${
+          onderaan ? "translate-y-[calc(100%+5rem)]" : ""
+        }`}
+      >
+        <div className="mx-auto flex max-w-2xl items-center gap-2.5">
+          <div className="min-w-0 flex-1">
+            <p className="truncate text-sm font-semibold leading-tight">{o.naam}</p>
+            <p className="truncate text-xs text-muted">
+              {plaatsNaam(o.plaats.naam)} · {match.score}% match
+            </p>
+          </div>
+          <FavorietKnop opleidingId={o.id} />
+          {site && (
+            <a
+              href={site}
+              target="_blank"
+              rel="noreferrer"
+              className="inline-flex min-h-11 shrink-0 items-center gap-1.5 rounded-full bg-brand px-4 text-sm font-semibold text-white"
+            >
+              Bekijk <ArrowUpRight className="h-4 w-4" />
+            </a>
+          )}
+        </div>
+      </div>
       <div>
         <Link
           href="/zoeken"
@@ -92,14 +125,14 @@ export function OpleidingDetail({
           <ArrowLeft className="h-4 w-4" /> Alle bachelors
         </Link>
 
-        <header className="grid gap-10 lg:grid-cols-[1fr_340px]">
+        <header className="grid gap-8 md:grid-cols-[1fr_280px] md:items-start lg:grid-cols-[1fr_340px] lg:gap-10">
           <div className="binnenkomen">
             <div className="mb-4 flex flex-wrap items-center gap-3">
               <SectorLabel sector={o.sector} />
               <TaalChip taal={o.taal} />
               <span className="bovenschrift">Bachelor · {duurTekst(o.duur)}</span>
             </div>
-            <h1 className="display text-[44px] leading-[1] sm:text-7xl">{o.naam}</h1>
+            <h1 className="display text-[40px] leading-[1.02] sm:text-6xl lg:text-7xl">{o.naam}</h1>
             <p className="mt-5 text-lg text-muted">
               {o.instelling.naam} ·{" "}
               <Link href={`/plaats/${plaatsSlug(o.plaats.naam)}`} className="streep text-ink">

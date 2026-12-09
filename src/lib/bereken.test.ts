@@ -15,6 +15,8 @@ import {
   stoplicht,
   telDagenOp,
   vandaag,
+  peiling,
+  windrichting,
 } from "./bereken";
 import { decodeer, type RuweData } from "./data";
 import { eisTekst, normaliseer, toelating, type Eis } from "./toelating";
@@ -221,6 +223,16 @@ describe("studietest", () => {
         .sort((a, b) => b[1] - a[1])[0][0];
       expect(top, s).toBe(s);
     }
+  });
+});
+
+describe("windrichting", () => {
+  it("rekent de richting van Wierden naar universiteitssteden goed uit", () => {
+    const wierden = { lat: 52.359, lng: 6.593 };
+    expect(windrichting(peiling(wierden, { lat: 53.219, lng: 6.566 }))).toBe("noorden"); // Groningen
+    expect(windrichting(peiling(wierden, { lat: 52.09, lng: 5.12 }))).toBe("westen"); // Utrecht
+    expect(windrichting(peiling(wierden, { lat: 50.851, lng: 5.69 }))).toBe("zuiden"); // Maastricht
+    expect(windrichting(peiling(wierden, { lat: 52.221, lng: 6.894 }))).toBe("zuidoosten"); // Enschede: 20 km oost, 15 km zuid
   });
 });
 

@@ -55,6 +55,23 @@ export function reistijd(
   return { minuten: Math.max(10, Math.round((12 + km * 0.8) / 5) * 5), schatting: true };
 }
 
+/** Windrichting van A naar B in radialen, met de klok mee vanaf het noorden (0 = noord, π/2 = oost) */
+export function peiling(van: { lat: number; lng: number }, naar: { lat: number; lng: number }): number {
+  const rad = Math.PI / 180;
+  const φ1 = van.lat * rad;
+  const φ2 = naar.lat * rad;
+  const Δλ = (naar.lng - van.lng) * rad;
+  const y = Math.sin(Δλ) * Math.cos(φ2);
+  const x = Math.cos(φ1) * Math.sin(φ2) - Math.sin(φ1) * Math.cos(φ2) * Math.cos(Δλ);
+  return (Math.atan2(y, x) + Math.PI * 2) % (Math.PI * 2);
+}
+
+/** "noordwesten", "zuiden" … voor een peiling in radialen */
+export function windrichting(hoek: number): string {
+  const namen = ["noorden", "noordoosten", "oosten", "zuidoosten", "zuiden", "zuidwesten", "westen", "noordwesten"];
+  return namen[Math.round(hoek / (Math.PI / 4)) % 8];
+}
+
 export function stoplicht(minuten: number, inst = INSTELLINGEN): Stoplicht {
   if (minuten <= inst.groenTot) return "groen";
   if (minuten <= inst.oranjeTot) return "oranje";

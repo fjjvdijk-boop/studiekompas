@@ -409,7 +409,7 @@ function Story({ stap, setStap, a, setA, concept, setConcept, afronden, eerderGe
         />
       </div>
 
-      <div className="relative flex h-full w-full flex-col overflow-hidden bg-black text-[#0b0d12] sm:h-[min(92vh,880px)] sm:w-[min(460px,94vw)] sm:rounded-[22px] sm:shadow-[0_30px_80px_-20px_rgba(0,0,0,.8)]">
+      <div className="relative flex h-full w-full flex-col overflow-hidden bg-black text-[#0b0d12] sm:h-[min(92vh,880px)] sm:w-[min(460px,94vw)] sm:rounded-[22px] sm:shadow-[0_30px_80px_-20px_rgba(0,0,0,.8)] [@media(max-height:520px)]:h-full [@media(max-height:520px)]:w-[min(760px,100vw)] [@media(max-height:520px)]:rounded-none">
         <Foto
           key={foto + "-scherp"}
           sleutel={foto}

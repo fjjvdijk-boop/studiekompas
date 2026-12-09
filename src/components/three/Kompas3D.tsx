@@ -23,6 +23,14 @@ export interface KompasBesturing {
   kantel?: { x: number; z: number } | null;
   /** De naald draait rond, alsof het kompas zoekt (bijv. tijdens het berekenen) */
   zoeken?: boolean;
+  /**
+   * Doelen-stand: gekleurde pinnen op de rand, op hun echte windrichting (radialen, met de klok mee vanaf noord).
+   * De naald wijst naar het gekozen doel. Met de sensor draait de wijzerplaat mee met de echte richting.
+   */
+  doelen?: { hoek: number; kleur: string }[];
+  gekozen?: number;
+  /** Kompasrichting van de telefoon (radialen, zoals de sensor die geeft); null = geen sensor */
+  kop?: number | null;
 }
 
 /** Zwevende lichtdeeltjes rond het kompas: maakt de scène levendiger */
@@ -144,31 +152,109 @@ function Naald() {
   );
 }
 
-function Streepjes() {
-  const ref = useRef<THREE.InstancedMesh>(null);
-  useEffect(() => {
-    const m = ref.current;
-    if (!m) return;
-    const d = new THREE.Object3D();
-    for (let i = 0; i < 60; i++) {
-      const hoek = (i / 60) * Math.PI * 2;
-      const lang = i % 5 === 0;
-      const r = lang ? 0.88 : 0.91;
-      d.position.set(Math.sin(hoek) * r, 0, -Math.cos(hoek) * r);
-      d.rotation.set(0, -hoek, 0);
-      d.scale.set(lang ? 1.6 : 1, 1, lang ? 2.2 : 1);
-      d.updateMatrix();
-      m.setMatrixAt(i, d.matrix);
-      m.setColorAt(i, new THREE.Color(i === 0 ? "#ff4d2e" : lang ? "#0b0d12" : "#7a8191"));
+/** De wijzerplaat als scherpe textuur: streepjes, N/O/Z/W en een blauwe binnenring */
+function Wijzerplaat() {
+  const textuur = useMemo(() => {
+    const m = 1024;
+    const c = document.createElement("canvas");
+    c.width = c.height = m;
+    const x = c.getContext("2d")!;
+    const mid = m / 2;
+    x.fillStyle = "#f7f8fb";
+    x.beginPath();
+    x.arc(mid, mid, mid, 0, Math.PI * 2);
+    x.fill();
+    // Streepjes
+    for (let i = 0; i < 72; i++) {
+      const hoek = (i / 72) * Math.PI * 2;
+      const lang = i % 6 === 0;
+      const r1 = mid * 0.93;
+      const r2 = mid * (lang ? 0.82 : 0.87);
+      x.strokeStyle = i === 0 ? "#ff3d1f" : lang ? "#0b0d12" : "#8a90a0";
+      x.lineWidth = lang ? 7 : 3;
+      x.beginPath();
+      x.moveTo(mid + Math.sin(hoek) * r1, mid - Math.cos(hoek) * r1);
+      x.lineTo(mid + Math.sin(hoek) * r2, mid - Math.cos(hoek) * r2);
+      x.stroke();
     }
-    m.instanceMatrix.needsUpdate = true;
-    if (m.instanceColor) m.instanceColor.needsUpdate = true;
+    // Windrichtingen
+    x.textAlign = "center";
+    x.textBaseline = "middle";
+    const letters: [string, number, string][] = [
+      ["N", 0, "#ff3d1f"],
+      ["O", 90, "#0b0d12"],
+      ["Z", 180, "#0b0d12"],
+      ["W", 270, "#0b0d12"],
+    ];
+    for (const [l, graden, kleur] of letters) {
+      const h = (graden * Math.PI) / 180;
+      x.font = "700 92px system-ui, -apple-system, Segoe UI, sans-serif";
+      x.fillStyle = kleur;
+      x.fillText(l, mid + Math.sin(h) * mid * 0.68, mid - Math.cos(h) * mid * 0.68);
+    }
+    // Binnenring
+    x.strokeStyle = "#2541ff";
+    x.lineWidth = 5;
+    x.beginPath();
+    x.arc(mid, mid, mid * 0.5, 0, Math.PI * 2);
+    x.stroke();
+    const t = new THREE.CanvasTexture(c);
+    t.colorSpace = THREE.SRGBColorSpace;
+    t.anisotropy = 8;
+    return t;
   }, []);
   return (
-    <instancedMesh ref={ref} args={[undefined, undefined, 60]} position-y={0.121}>
-      <boxGeometry args={[0.012, 0.004, 0.05]} />
-      <meshStandardMaterial roughness={0.6} />
-    </instancedMesh>
+    <mesh rotation-x={-Math.PI / 2} position-y={0.119}>
+      <circleGeometry args={[1.05, 128]} />
+      <meshStandardMaterial map={textuur} roughness={0.5} metalness={0.02} />
+    </mesh>
+  );
+}
+
+/** Gekleurde pinnen op de rand van de wijzerplaat (bijv. je top 3 universiteiten) */
+function Pinnen({ besturing }: { besturing: React.RefObject<KompasBesturing> }) {
+  const refs = [useRef<THREE.Group>(null), useRef<THREE.Group>(null), useRef<THREE.Group>(null)];
+  const kleuren = useRef<string[]>([]);
+  useFrame((state) => {
+    const b = besturing.current;
+    refs.forEach((ref, i) => {
+      const g = ref.current;
+      if (!g) return;
+      const doel = b?.doelen?.[i];
+      g.visible = !!doel;
+      if (!doel) return;
+      const r = 0.97;
+      g.position.set(Math.sin(doel.hoek) * r, 0.13, -Math.cos(doel.hoek) * r);
+      const gekozen = b?.gekozen === i;
+      const doelSchaal = gekozen ? 1.35 + Math.sin(state.clock.elapsedTime * 4) * 0.08 : 0.9;
+      g.scale.setScalar(THREE.MathUtils.lerp(g.scale.x || 1, doelSchaal, 0.15));
+      if (kleuren.current[i] !== doel.kleur) {
+        kleuren.current[i] = doel.kleur;
+        g.traverse((o) => {
+          const m = (o as THREE.Mesh).material as THREE.MeshStandardMaterial | undefined;
+          if (m && "color" in m) {
+            m.color.set(doel.kleur);
+            m.emissive.set(doel.kleur);
+          }
+        });
+      }
+    });
+  });
+  return (
+    <>
+      {refs.map((ref, i) => (
+        <group key={i} ref={ref} visible={false}>
+          <mesh position-y={0.09}>
+            <cylinderGeometry args={[0.012, 0.012, 0.18, 12]} />
+            <meshStandardMaterial color="#ffffff" emissive="#ffffff" emissiveIntensity={0.25} />
+          </mesh>
+          <mesh position-y={0.2}>
+            <sphereGeometry args={[0.065, 24, 16]} />
+            <meshStandardMaterial color="#ffffff" emissive="#ffffff" emissiveIntensity={0.35} roughness={0.3} />
+          </mesh>
+        </group>
+      ))}
+    </>
   );
 }
 
@@ -221,17 +307,28 @@ function Kompas({ besturing }: { besturing: React.RefObject<KompasBesturing> }) 
     const dt = Math.min(delta, 1 / 30);
     const p = b.rustig ? 0 : b.voortgang;
 
+    const doelStand = !!b.doelen?.length;
     // Naloop na het slepen, en een rustige draai als niemand iets doet
     if (!d.slepen) {
       d.snelheid *= Math.pow(0.04, dt);
-      d.y += d.snelheid + (b.rustig ? 0 : dt * 0.12);
+      d.y += d.snelheid + (b.rustig || doelStand ? 0 : dt * 0.12);
+      // Doelen-stand: na het slepen veert de wijzerplaat terug naar het noorden, zodat de richtingen kloppen
+      if (doelStand) d.y *= Math.pow(0.12, dt);
     }
-    // Scrollen: het kompas draait een stuk en kantelt naar je toe
-    g.rotation.y = d.y + p * Math.PI * 1.6;
+    if (doelStand) {
+      // Wijzerplaat draait mee met de telefoon (echt kompas): noord op de plaat wijst naar het echte noorden
+      const doelDraai = d.y + (b.kop !== null && b.kop !== undefined ? -b.kop : 0);
+      let v = doelDraai - g.rotation.y;
+      v = Math.atan2(Math.sin(v), Math.cos(v));
+      g.rotation.y += v * (1 - Math.pow(0.0005, dt));
+    } else {
+      // Scrollen: het kompas draait een stuk en kantelt naar je toe
+      g.rotation.y = d.y + p * Math.PI * 1.6;
+    }
     const k = b.kantel ?? { x: 0, z: 0 };
     g.rotation.x = THREE.MathUtils.lerp(
       g.rotation.x,
-      0.15 + Math.sin(p * Math.PI) * 0.3 + k.x,
+      (doelStand ? 0.42 : 0.15 + Math.sin(p * Math.PI) * 0.3) + k.x,
       1 - Math.pow(0.001, dt),
     );
     g.rotation.z = THREE.MathUtils.lerp(
@@ -257,7 +354,10 @@ function Kompas({ besturing }: { besturing: React.RefObject<KompasBesturing> }) 
       return;
     }
     const stap = Math.min(STAP_HOEKEN.length - 1, Math.floor(p * STAP_HOEKEN.length));
-    const doel = (b.naaldDoel ?? STAP_HOEKEN[stap]) - g.rotation.y;
+    // Doelen-stand: de naald wijst (op de plaat) naar het gekozen doel
+    const doel = doelStand
+      ? (b.doelen![Math.min(b.gekozen ?? 0, b.doelen!.length - 1)]?.hoek ?? 0)
+      : (b.naaldDoel ?? STAP_HOEKEN[stap]) - g.rotation.y;
     let verschil = doel - d.naaldHoek;
     verschil = Math.atan2(Math.sin(verschil), Math.cos(verschil));
     d.naaldSnelheid += verschil * dt * 28;
@@ -285,16 +385,9 @@ function Kompas({ besturing }: { besturing: React.RefObject<KompasBesturing> }) 
         <torusGeometry args={[0.13, 0.04, 20, 48]} />
         {metaal("#e6e9f2", 0.16)}
       </mesh>
-      {/* Wijzerplaat */}
-      <mesh rotation-x={-Math.PI / 2} position-y={0.118}>
-        <circleGeometry args={[1.05, 96]} />
-        <meshStandardMaterial color="#f6f7fb" roughness={0.55} metalness={0.05} />
-      </mesh>
-      <mesh rotation-x={Math.PI / 2} position-y={0.121}>
-        <torusGeometry args={[0.74, 0.006, 8, 120]} />
-        <meshStandardMaterial color="#2541ff" />
-      </mesh>
-      <Streepjes />
+      {/* Wijzerplaat met N/O/Z/W, en pinnen voor de doelen */}
+      <Wijzerplaat />
+      <Pinnen besturing={besturing} />
       {/* Naald met dopje */}
       <group ref={naald} position-y={0.16}>
         <Naald />

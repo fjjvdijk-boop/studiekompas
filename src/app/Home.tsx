@@ -2,11 +2,11 @@
 
 import Link from "next/link";
 import { useMemo } from "react";
-import { ArrowRight, ArrowUpRight } from "lucide-react";
+import { ArrowRight, ArrowUpRight, BedDouble, Compass, Search, Wallet } from "lucide-react";
 import { HOOFDRICHTINGEN, SECTOR } from "@/data/sectoren";
 import { KAMER_STAPPEN } from "@/data/kamers";
 import { euro, kosten, plaatsNaam, plaatsSlug } from "@/lib/bereken";
-import { DUO, geldplaatje } from "@/lib/duo";
+import { geldplaatje } from "@/lib/duo";
 import { useResultaten } from "@/lib/resultaten";
 import { useStore } from "@/lib/store";
 import type { Statistiek } from "@/lib/statistiek";
@@ -15,8 +15,22 @@ import { SECTOR_FOTO, STAD_FOTO } from "@/data/fotos";
 import { KaartSkelet, OpleidingKaart } from "@/components/OpleidingKaart";
 import { Kop } from "@/components/ui";
 import { InstallApp } from "@/components/InstallApp";
-import { KompasVerhaal } from "@/components/three/KompasVerhaal";
+import { KompasKaart } from "@/components/three/KompasKaart";
+import { Aftelklok } from "@/components/Aftelklok";
 import { Kantel } from "@/components/three/Kantel";
+
+const SNEL = [
+  {
+    href: "/vragenlijst",
+    titel: "Studietest",
+    tekst: "7 vragen, 4 minuten",
+    icoon: Compass,
+    kleur: "bg-brand text-white",
+  },
+  { href: "/zoeken", titel: "Zoeken", tekst: "Alle bachelors", icoon: Search, kleur: "bg-rood-soft text-rood" },
+  { href: "/geld", titel: "Geld & DUO", tekst: "Wat kost het?", icoon: Wallet, kleur: "bg-groen-soft text-groen" },
+  { href: "/kamer", titel: "Kamer", tekst: "Zo vind je er een", icoon: BedDouble, kleur: "bg-oranje-soft text-oranje" },
+];
 
 export function Home({ stat }: { stat: Statistiek }) {
   const resultaten = useResultaten();
@@ -49,55 +63,53 @@ export function Home({ stat }: { stat: Statistiek }) {
     });
   }, [profiel]);
 
-  return (
-    <div className="space-y-16 sm:space-y-24">
-      {/* ---------- OPENING: 3D-kompas dat meescrolt ---------- */}
-      <KompasVerhaal
-        stappen={[
-          {
-            label: "Studiekeuze",
-            titel:
-              geladen && profiel.naam ? `${profiel.naam}, welke studie past bij jou?` : "Welke studie past bij jou?",
-            tekst: `Alle ${stat.totaal} universitaire bachelors van Nederland, met wat het je per maand kost, wat DUO betaalt en hoe je aan een kamer komt.`,
-            knoppen: [
-              {
-                label: profiel.vragenlijstKlaar ? "Bekijk je uitslag" : "Doe de studietest",
-                href: "/vragenlijst",
-                hoofd: true,
-              },
-              { label: "Alle bachelors", kort: "Zoeken", href: "/zoeken" },
-            ],
-          },
-          {
-            label: "Geld & DUO",
-            titel: "Zie wat het je kost.",
-            tekst:
-              "Huur, collegegeld, basisbeurs en lening: per opleiding uitgerekend met de bedragen van DUO voor september 2027. Inclusief je studieschuld en wat je later terugbetaalt.",
-            knoppen: [{ label: "Reken het uit", href: "/geld", hoofd: true }],
-          },
-          {
-            label: "Kamer vinden",
-            titel: "En vind je kamer.",
-            tekst:
-              "Huur en wachttijd per studentenstad, en een stappenplan om op tijd te beginnen. Inschrijven kan al vanaf je zestiende.",
-            knoppen: [{ label: "Naar het stappenplan", href: "/kamer", hoofd: true }],
-          },
-        ]}
-      />
+  const uur = Number(
+    new Intl.DateTimeFormat("nl-NL", { hour: "numeric", timeZone: "Europe/Amsterdam" }).format(new Date()),
+  );
+  const groet = uur < 6 ? "Goedenacht" : uur < 12 ? "Goedemorgen" : uur < 18 ? "Goedemiddag" : "Goedenavond";
 
-      <dl className="relative z-10 grid grid-cols-2 gap-px overflow-hidden rounded-xl border border-line bg-line sm:grid-cols-4">
-        {[
-          [String(stat.totaal), "universitaire bachelors"],
-          [String(stat.instellingen.length), "universiteiten en instellingen"],
-          [String(stat.engels), "(ook) in het Engels"],
-          [euro(DUO.basisbeurs.uitwonend), "basisbeurs per maand op kamer"],
-        ].map(([g, t]) => (
-          <div key={t} className="bg-card px-5 py-5 sm:px-6">
-            <dt className="display text-3xl tabular sm:text-4xl">{g}</dt>
-            <dd className="mt-1 text-sm text-muted">{t}</dd>
+  return (
+    <div className="space-y-10 sm:space-y-16">
+      {/* ---------- DASHBOARD ---------- */}
+      <section data-vast className="space-y-4 pt-1 sm:space-y-5">
+        <div className="flex items-end justify-between gap-4">
+          <div>
+            <p className="text-sm font-medium text-muted" suppressHydrationWarning>
+              {groet}
+              {geladen && profiel.naam ? `, ${profiel.naam}` : ""}
+            </p>
+            <h1 className="mt-0.5 text-[28px] font-bold leading-tight tracking-tight sm:text-4xl">
+              Waar ga jij studeren?
+            </h1>
           </div>
-        ))}
-      </dl>
+          <p className="hidden text-sm text-muted sm:block">{stat.totaal} universitaire bachelors</p>
+        </div>
+
+        <div className="grid gap-4 lg:grid-cols-[1.6fr_1fr]">
+          <KompasKaart />
+          <div className="grid content-start gap-4">
+            <Aftelklok />
+            {/* Snelle acties */}
+            <nav aria-label="Snelle acties" className="grid grid-cols-2 gap-3">
+              {SNEL.map(({ href, titel, tekst, icoon: Icoon, kleur }) => (
+                <Link
+                  key={href}
+                  href={href}
+                  className="kaart tik group flex min-h-[104px] flex-col justify-between p-4"
+                >
+                  <span className={`flex h-10 w-10 items-center justify-center rounded-xl ${kleur}`}>
+                    <Icoon className="h-5 w-5" />
+                  </span>
+                  <span>
+                    <span className="block font-semibold leading-tight">{titel}</span>
+                    <span className="block text-xs text-muted">{tekst}</span>
+                  </span>
+                </Link>
+              ))}
+            </nav>
+          </div>
+        </div>
+      </section>
 
       <div className="lg:hidden">
         <InstallApp />
