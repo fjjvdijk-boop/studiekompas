@@ -48,7 +48,7 @@ export const DOMEINEN: Domein[] = [
     sub: "Getallen, techniek, natuur of het lichaam",
     tekst: "Ik puzzel graag met getallen, techniek, de natuur of het menselijk lichaam.",
     richtingen: ["beta", "techniek", "ict", "zorg", "natuur"],
-    foto: "lab",
+    foto: "techniek",
   },
   {
     id: "mens",
@@ -56,7 +56,7 @@ export const DOMEINEN: Domein[] = [
     sub: "Hoe mensen, bedrijven en de wereld werken",
     tekst: "Ik wil snappen hoe mensen, bedrijven en de samenleving werken, en daar iets aan veranderen.",
     richtingen: ["welzijn", "economie", "recht"],
-    foto: "collegezaal",
+    foto: "politiek",
   },
   {
     id: "cultuur",
@@ -64,7 +64,7 @@ export const DOMEINEN: Domein[] = [
     sub: "Talen, geschiedenis, media en grote vragen",
     tekst: "Ik ben gek op taal, geschiedenis, kunst, media of de grote vragen van het leven.",
     richtingen: ["taal", "creatief"],
-    foto: "bibliotheek",
+    foto: "museum",
   },
   {
     id: "twijfel",
@@ -72,7 +72,7 @@ export const DOMEINEN: Domein[] = [
     sub: "Laat me van alles zien",
     tekst: "Eerlijk gezegd: ik twijfel nog tussen van alles.",
     richtingen: [],
-    foto: "fietsen",
+    foto: "studeren",
   },
 ];
 
@@ -111,7 +111,7 @@ export const VRAGEN: Record<DomeinId, Vraag[]> = {
     {
       vraag: "Welk YouTube-konijnenhol is voor jou?",
       nadruk: "YouTube-konijnenhol",
-      foto: "studeren",
+      foto: "wadden",
       antwoorden: [
         { tekst: "Wiskundige raadsels en paradoxen", punten: { beta: 1, ict: 0.3 } },
         { tekst: "Medische mysteries", punten: { zorg: 1 } },
@@ -122,7 +122,7 @@ export const VRAGEN: Record<DomeinId, Vraag[]> = {
     {
       vraag: "Welk probleem wil jij oplossen?",
       nadruk: "jij",
-      foto: "ziekenhuis",
+      foto: "cellen",
       antwoorden: [
         {
           tekst: "Een medicijn vinden tegen een ziekte",
@@ -145,7 +145,7 @@ export const VRAGEN: Record<DomeinId, Vraag[]> = {
     {
       vraag: "Welke zin past het best bij jou?",
       nadruk: "past",
-      foto: "techniek",
+      foto: "robot",
       antwoorden: [
         {
           tekst: "Ik wil snappen waarom, tot op de formule",
@@ -168,7 +168,7 @@ export const VRAGEN: Record<DomeinId, Vraag[]> = {
     {
       vraag: "Waar zie je jezelf over tien jaar?",
       nadruk: "over tien jaar",
-      foto: "natuur",
+      foto: "ziekenhuis",
       antwoorden: [
         { tekst: "In een ziekenhuis", punten: { zorg: 1 }, reden: "je ziet jezelf in een ziekenhuis" },
         {
@@ -185,7 +185,7 @@ export const VRAGEN: Record<DomeinId, Vraag[]> = {
     {
       vraag: "Je hebt een vrije middag. Wat lees je?",
       nadruk: "Wat lees je?",
-      foto: "collegezaal",
+      foto: "lezen",
       antwoorden: [
         {
           tekst: "Waarom we ons zo makkelijk laten beïnvloeden",
@@ -227,7 +227,7 @@ export const VRAGEN: Record<DomeinId, Vraag[]> = {
     {
       vraag: "Welke vraag zou jij willen beantwoorden?",
       nadruk: "beantwoorden",
-      foto: "studeren",
+      foto: "stad-amsterdam",
       antwoorden: [
         { tekst: "Waarom voelen zoveel jongeren zich eenzaam?", punten: { welzijn: 1 } },
         { tekst: "Waarom worden huizen steeds duurder?", punten: { economie: 1 } },
@@ -261,7 +261,7 @@ export const VRAGEN: Record<DomeinId, Vraag[]> = {
     {
       vraag: "Welke podcast zet je aan?",
       nadruk: "podcast",
-      foto: "recht",
+      foto: "rechtszaal",
       antwoorden: [
         { tekst: "Over het brein en gedrag", punten: { welzijn: 1, zorg: 0.3 } },
         { tekst: "Over geld en ondernemen", punten: { economie: 1 } },
@@ -272,7 +272,7 @@ export const VRAGEN: Record<DomeinId, Vraag[]> = {
     {
       vraag: "Wat drijft jou?",
       nadruk: "drijft",
-      foto: "fietsen",
+      foto: "studeren",
       antwoorden: [
         { tekst: "Mensen verder helpen", punten: { welzijn: 1 }, reden: "je wilt mensen verder helpen" },
         { tekst: "Iets opbouwen dat groeit", punten: { economie: 1 }, reden: "je wilt iets opbouwen" },
@@ -308,7 +308,7 @@ export const VRAGEN: Record<DomeinId, Vraag[]> = {
     {
       vraag: "Welke vraag laat je niet los?",
       nadruk: "niet los",
-      foto: "studeren",
+      foto: "festival",
       antwoorden: [
         { tekst: "Hoe ontstaat een taal?", punten: { taal: 1 }, reden: "je wilt weten hoe taal werkt" },
         {
@@ -327,7 +327,7 @@ export const VRAGEN: Record<DomeinId, Vraag[]> = {
     {
       vraag: "Je mag een jaar weg. Wat ga je doen?",
       nadruk: "een jaar",
-      foto: "museum",
+      foto: "japan",
       antwoorden: [
         { tekst: "In Japan de taal leren", punten: { taal: 1 } },
         { tekst: "Stage lopen bij een omroep of krant", punten: { creatief: 1 } },
@@ -361,7 +361,7 @@ export const VRAGEN: Record<DomeinId, Vraag[]> = {
     {
       vraag: "Waar ben je goed in?",
       nadruk: "goed",
-      foto: "samenwerken",
+      foto: "lezen",
       antwoorden: [
         { tekst: "Talen oppikken", punten: { taal: 1 } },
         { tekst: "Een verhaal vertellen", punten: { creatief: 1 } },
@@ -372,7 +372,7 @@ export const VRAGEN: Record<DomeinId, Vraag[]> = {
     {
       vraag: "Welk vak ga je straks het meest missen?",
       nadruk: "missen",
-      foto: "collegezaal",
+      foto: "rome",
       antwoorden: [
         { tekst: "Engels of een andere taal", punten: { taal: 1 }, reden: "je mist straks je talenvakken" },
         { tekst: "Geschiedenis", punten: { taal: 1 }, reden: "je mist straks geschiedenis" },
@@ -385,7 +385,7 @@ export const VRAGEN: Record<DomeinId, Vraag[]> = {
     {
       vraag: "Op welke kop klik je het eerst?",
       nadruk: "het eerst",
-      foto: "heelal",
+      foto: "sterren",
       antwoorden: [
         {
           tekst: "“Nieuwe planeet ontdekt die op de aarde lijkt”",
@@ -457,7 +457,7 @@ export const VRAGEN: Record<DomeinId, Vraag[]> = {
     {
       vraag: "Welk probleem wil jij oplossen?",
       nadruk: "jij",
-      foto: "natuur",
+      foto: "energie",
       antwoorden: [
         {
           tekst: "Klimaatverandering",

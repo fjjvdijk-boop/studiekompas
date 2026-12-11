@@ -6,7 +6,7 @@
  * - De opleidingendata: meteen uit de cache, en op de achtergrond bijwerken
  * - /api/ (inloggen, mail) en andere websites: nooit cachen
  */
-const VERSIE = "v2";
+const VERSIE = "v3";
 const SCHIL = `studiekompas-schil-${VERSIE}`;
 const PAGINAS = `studiekompas-paginas-${VERSIE}`;
 const BESTANDEN = `studiekompas-bestanden-${VERSIE}`;

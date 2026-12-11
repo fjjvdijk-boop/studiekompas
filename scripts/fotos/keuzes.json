@@ -7,47 +7,10 @@
   "positie": "50% 60%"
  },
  {
-  "sleutel": "stad-groningen",
-  "bestand": "Academiegebouw_Groningen.json",
-  "nr": 0,
-  "alt": "Het Academiegebouw in Groningen"
- },
- {
-  "sleutel": "stad-amsterdam",
-  "bestand": "Roeterseiland_Amsterdam.json",
-  "nr": 7,
-  "alt": "Studenten op de campus Roeterseiland in Amsterdam"
- },
- {
-  "sleutel": "stad-utrecht",
-  "bestand": "Universiteit_Utrecht_Uithof.json",
-  "nr": 4,
-  "alt": "Universiteitsgebouwen op de Uithof in Utrecht"
- },
- {
-  "sleutel": "stad-leiden",
-  "bestand": "Leiden_university_Academiegebouw.json",
-  "nr": 1,
-  "alt": "Het Academiegebouw aan het Rapenburg in Leiden",
-  "positie": "50% 40%"
- },
- {
   "sleutel": "stad-tilburg",
   "bestand": "Tilburg_University_campus.json",
   "nr": 1,
   "alt": "Studenten op het gras op de campus van Tilburg University"
- },
- {
-  "sleutel": "stad-rotterdam",
-  "bestand": "Erasmus_Universiteit_Woudestein.json",
-  "nr": 3,
-  "alt": "Tegelwerk van Karel Appel op campus Woudestein in Rotterdam"
- },
- {
-  "sleutel": "stad-delft",
-  "bestand": "TU_Delft_Aula.json",
-  "nr": 3,
-  "alt": "De Aula van de TU Delft"
  },
  {
   "sleutel": "stad-enschede",
@@ -56,28 +19,10 @@
   "alt": "Het carillon op de campus van de Universiteit Twente"
  },
  {
-  "sleutel": "stad-maastricht",
-  "bestand": "Maastricht_University.json",
-  "nr": 6,
-  "alt": "Hoogleraren in toga lopen door Maastricht bij de Diesviering"
- },
- {
   "sleutel": "stad-wageningen",
   "bestand": "Wageningen_University_campus.json",
   "nr": 8,
   "alt": "De campus van Wageningen University van bovenaf"
- },
- {
-  "sleutel": "lab",
-  "bestand": "chemistry_laboratory_student.json",
-  "nr": 11,
-  "alt": "Glaswerk in een scheikundelab"
- },
- {
-  "sleutel": "techniek",
-  "bestand": "engineering_students_workshop.json",
-  "nr": 0,
-  "alt": "Studenten aan het lassen in een werkplaats"
  },
  {
   "sleutel": "code",
@@ -86,34 +31,10 @@
   "alt": "Code op het scherm van een laptop"
  },
  {
-  "sleutel": "natuur",
-  "bestand": "biologist_fieldwork.json",
-  "nr": 7,
-  "alt": "Een bioloog doet veldwerk in een kwelder"
- },
- {
-  "sleutel": "economie",
-  "bestand": "stock_exchange_trading_floor.json",
-  "nr": 8,
-  "alt": "De handelsvloer van de beurs in Frankfurt"
- },
- {
   "sleutel": "recht",
   "bestand": "Vredespaleis.json",
   "nr": 9,
   "alt": "Het Vredespaleis in Den Haag met tulpen ervoor"
- },
- {
-  "sleutel": "bibliotheek",
-  "bestand": "university_library_reading_room.json",
-  "nr": 1,
-  "alt": "Een leeszaal van een universiteitsbibliotheek"
- },
- {
-  "sleutel": "theater",
-  "bestand": "theatre_stage_rehearsal.json",
-  "nr": 9,
-  "alt": "Een actrice op het toneel in rood licht"
  },
  {
   "sleutel": "kamer",
@@ -122,40 +43,10 @@
   "alt": "Een ingerichte studentenkamer in Maastricht"
  },
  {
-  "sleutel": "collegezaal",
-  "bestand": "lecture_hall_university_Netherlands.json",
-  "nr": 0,
-  "alt": "Studenten in een collegezaal van het Educatorium in Utrecht"
- },
- {
   "sleutel": "stad-eindhoven",
   "bestand": "Eindhoven_University_of_Technology_Atlas.json",
   "nr": 0,
   "alt": "Het Atlas-gebouw van de TU Eindhoven"
- },
- {
-  "sleutel": "stad-nijmegen",
-  "bestand": "Radboud_University_Nijmegen_Grotius.json",
-  "nr": 0,
-  "alt": "Het Grotiusgebouw van de Radboud Universiteit in Nijmegen"
- },
- {
-  "sleutel": "heelal",
-  "bestand": "Westerbork_Synthesis_Radio_Telescope.json",
-  "nr": 0,
-  "alt": "De radiotelescopen van Westerbork"
- },
- {
-  "sleutel": "samenwerken",
-  "bestand": "students_group_work_university.json",
-  "nr": 0,
-  "alt": "Een groep studenten zit samen te praten"
- },
- {
-  "sleutel": "studeren",
-  "bestand": "students_group_work_university.json",
-  "nr": 2,
-  "alt": "Twee studenten lopen over de campus"
  },
  {
   "sleutel": "museum",
@@ -170,9 +61,183 @@
   "alt": "Studenten lopen over de brug naar campus Roeterseiland in Amsterdam"
  },
  {
-  "sleutel": "ziekenhuis",
-  "bestand": "surgeons_operating_room.json",
+  "sleutel": "stad-amsterdam",
+  "bestand": "Amsterdam_canal.json",
+  "nr": 1,
+  "alt": "Grachten in Amsterdam bij avondlicht"
+ },
+ {
+  "sleutel": "stad-groningen",
+  "bestand": "Groningen.json",
+  "nr": 0,
+  "alt": "Gracht in Groningen met de Martinitoren"
+ },
+ {
+  "sleutel": "stad-utrecht",
+  "bestand": "Utrecht_Oudegracht.json",
   "nr": 2,
+  "alt": "De Oudegracht in Utrecht met de Domtoren"
+ },
+ {
+  "sleutel": "stad-leiden",
+  "bestand": "Leiden.json",
+  "nr": 1,
+  "alt": "De Oude Sterrewacht van de Universiteit Leiden, weerspiegeld in het water"
+ },
+ {
+  "sleutel": "stad-rotterdam",
+  "bestand": "Rotterdam_Erasmusbrug.json",
+  "nr": 1,
+  "alt": "De Erasmusbrug in Rotterdam bij avondlicht"
+ },
+ {
+  "sleutel": "stad-delft",
+  "bestand": "TU_Delft_library.json",
+  "nr": 0,
+  "alt": "De bibliotheek van de TU Delft met studenten op het grasdak"
+ },
+ {
+  "sleutel": "stad-nijmegen",
+  "bestand": "Nijmegen.json",
+  "nr": 2,
+  "alt": "De Waalbrug in Nijmegen"
+ },
+ {
+  "sleutel": "stad-maastricht",
+  "bestand": "Maastricht.json",
+  "nr": 3,
+  "alt": "Terrassen op het Vrijthof in Maastricht"
+ },
+ {
+  "sleutel": "heelal",
+  "bestand": "telescope.json",
+  "nr": 9,
+  "alt": "Iemand met een telescoop onder een sterrenhemel met een komeet"
+ },
+ {
+  "sleutel": "ziekenhuis",
+  "bestand": "brain.json",
+  "nr": 10,
   "alt": "Chirurgen aan het werk in een operatiekamer"
+ },
+ {
+  "sleutel": "natuur",
+  "bestand": "forest.json",
+  "nr": 6,
+  "alt": "Een bos in de herfst"
+ },
+ {
+  "sleutel": "theater",
+  "bestand": "microphone.json",
+  "nr": 7,
+  "alt": "Een zangeres op het podium"
+ },
+ {
+  "sleutel": "lab",
+  "bestand": "student_room.json",
+  "nr": 3,
+  "alt": "Onderzoekers in een cleanroom van het LIGO-observatorium"
+ },
+ {
+  "sleutel": "economie",
+  "bestand": "Rotterdam_Erasmusbrug.json",
+  "nr": 6,
+  "alt": "De skyline van Rotterdam bij schemering"
+ },
+ {
+  "sleutel": "bibliotheek",
+  "bestand": "university_library.json",
+  "nr": 3,
+  "alt": "De Long Room, de oude bibliotheek van Trinity College Dublin"
+ },
+ {
+  "sleutel": "techniek",
+  "bestand": "Delft_University_of_Technology_students.json",
+  "nr": 3,
+  "alt": "De raceauto van het Formula Student-team van de TU Delft"
+ },
+ {
+  "sleutel": "studeren",
+  "bestand": "Wageningen_University_students.json",
+  "nr": 4,
+  "alt": "Studenten in de zon op de campus van Wageningen University"
+ },
+ {
+  "sleutel": "collegezaal",
+  "bestand": "TU_Delft_library.json",
+  "nr": 1,
+  "alt": "Studenten in de studiezaal van de TU Delft-bibliotheek"
+ },
+ {
+  "sleutel": "samenwerken",
+  "bestand": "students_group_outdoor_campus.json",
+  "nr": 10,
+  "alt": "Studenten aan tafels in een lichte universiteitshal"
+ },
+ {
+  "sleutel": "robot",
+  "bestand": "Eindhoven.json",
+  "nr": 0,
+  "alt": "Twee kleine humanoïde robots"
+ },
+ {
+  "sleutel": "energie",
+  "bestand": "wind_turbines.json",
+  "nr": 4,
+  "alt": "Windmolens op zee"
+ },
+ {
+  "sleutel": "sterren",
+  "bestand": "galaxy.json",
+  "nr": 8,
+  "alt": "Het Andromedastelsel"
+ },
+ {
+  "sleutel": "cellen",
+  "bestand": "microscope.json",
+  "nr": 6,
+  "alt": "Zenuwcellen onder de microscoop"
+ },
+ {
+  "sleutel": "festival",
+  "bestand": "concert_audience.json",
+  "nr": 4,
+  "alt": "Publiek op een festival"
+ },
+ {
+  "sleutel": "rechtszaal",
+  "bestand": "courtroom.json",
+  "nr": 2,
+  "alt": "Een rechtszaal"
+ },
+ {
+  "sleutel": "rome",
+  "bestand": "Roman_Forum.json",
+  "nr": 1,
+  "alt": "Het Forum Romanum in Rome"
+ },
+ {
+  "sleutel": "japan",
+  "bestand": "Kyoto.json",
+  "nr": 11,
+  "alt": "De rode poorten van het Fushimi Inari-heiligdom in Kyoto"
+ },
+ {
+  "sleutel": "lezen",
+  "bestand": "reading.json",
+  "nr": 1,
+  "alt": "De grote leeszaal van de New York Public Library"
+ },
+ {
+  "sleutel": "politiek",
+  "bestand": "debate.json",
+  "nr": 4,
+  "alt": "Een moderne vergaderzaal van een parlement"
+ },
+ {
+  "sleutel": "wadden",
+  "bestand": "Wadden.json",
+  "nr": 0,
+  "alt": "De Waddenzee van bovenaf"
  }
 ]

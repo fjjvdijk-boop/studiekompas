@@ -189,27 +189,27 @@ function fotoVoor(stap: Stap, a: Antwoorden): FotoSleutel {
   if (stap.startsWith("vraag:")) return (a.domein ? VRAGEN[a.domein] : VRAGEN.twijfel)[Number(stap.slice(6))].foto;
   switch (stap) {
     case "intro":
-      return "campus";
+      return "stad-amsterdam";
     case "domein":
-      return "studeren";
+      return "samenwerken";
     case "tussen": {
       const top = leider(a)[0];
       return top ? SECTOR_FOTO[top.s] : "campus";
     }
     case "jij":
-      return "fietsen";
+      return "stad-utrecht";
     case "diploma":
       return "collegezaal";
     case "wonen":
       return "kamer";
     case "taal":
-      return "samenwerken";
+      return "stad-maastricht";
     case "inkomen":
       return "stad-groningen";
     case "lenen":
-      return "stad-utrecht";
+      return "stad-rotterdam";
     default:
-      return "stad-amsterdam";
+      return "heelal";
   }
 }
 

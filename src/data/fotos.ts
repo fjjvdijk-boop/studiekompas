@@ -28,7 +28,7 @@ export const SECTOR_FOTO: Record<SectorId, FotoSleutel> = {
   ict: "code",
   zorg: "ziekenhuis",
   natuur: "natuur",
-  welzijn: "samenwerken",
+  welzijn: "studeren",
   economie: "economie",
   recht: "recht",
   taal: "bibliotheek",
