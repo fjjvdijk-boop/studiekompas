@@ -563,14 +563,13 @@ function Story({ stap, setStap, a, setA, concept, setConcept, afronden, eerderGe
             )}
 
             {stap === "domein" && (
-              <div className="mt-5 grid grid-cols-2 gap-2.5" role="list">
+              <div className="mt-5 grid grid-cols-2 gap-2.5" role="group" aria-label="Kies wat het best bij je past">
                 {DOMEINEN.map((d, i) => {
                   const aan = gekozen === i || (gekozen === null && a.domein === d.id);
                   return (
                     <button
                       key={d.id}
                       type="button"
-                      role="listitem"
                       aria-pressed={aan}
                       onClick={() => kiesDomein(i)}
                       style={{ animationDelay: `${120 + i * 70}ms` }}
