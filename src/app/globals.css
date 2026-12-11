@@ -614,3 +614,120 @@ html.app-modus img {
   width: 40px !important;
   height: 40px !important;
 }
+
+/* ---------- Studietest (story) ---------- */
+.story .glas {
+  background: rgb(255 255 255 / 0.13);
+  border: 1px solid rgb(255 255 255 / 0.2);
+  -webkit-backdrop-filter: blur(18px) saturate(1.4);
+  backdrop-filter: blur(18px) saturate(1.4);
+  color: #fff;
+  transition:
+    background-color 0.2s,
+    border-color 0.2s;
+}
+@media (hover: hover) {
+  .story button.glas:hover,
+  .story a.glas:hover {
+    background: rgb(255 255 255 / 0.22);
+    border-color: rgb(255 255 255 / 0.4);
+  }
+}
+.story-verloop {
+  background: linear-gradient(
+    to bottom,
+    rgb(0 0 0 / 0.55) 0%,
+    rgb(0 0 0 / 0) 18%,
+    rgb(0 0 0 / 0.05) 34%,
+    rgb(0 0 0 / 0.72) 58%,
+    rgb(0 0 0 / 0.92) 100%
+  );
+}
+@media (max-height: 520px) {
+  .story-verloop {
+    background:
+      linear-gradient(to right, rgb(0 0 0 / 0) 60%, rgb(11 13 18 / 0.9)),
+      linear-gradient(to bottom, rgb(0 0 0 / 0.5), rgb(0 0 0 / 0) 30%);
+  }
+}
+.story h1,
+.story p,
+.story button {
+  -webkit-hyphens: manual;
+  hyphens: manual;
+}
+.story h1 {
+  text-shadow: 0 2px 24px rgb(0 0 0 / 0.35);
+}
+.story-tekst {
+  background: linear-gradient(to bottom, rgb(0 0 0 / 0), rgb(0 0 0 / 0.55) 96px, rgb(0 0 0 / 0.55));
+}
+@media (max-height: 520px) {
+  .story-tekst {
+    background: none;
+  }
+}
+@keyframes foto-in {
+  from {
+    opacity: 0;
+    transform: scale(1.06);
+  }
+}
+.foto-in {
+  animation: foto-in 0.9s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+@keyframes foto-drift {
+  from {
+    transform: scale(1.02) translate3d(0, 0, 0);
+  }
+  to {
+    transform: scale(1.12) translate3d(-1.5%, -1%, 0);
+  }
+}
+.foto-drift {
+  animation: foto-drift 24s ease-in-out infinite alternate;
+}
+@keyframes segment-nu {
+  from {
+    width: 0;
+  }
+  to {
+    width: 55%;
+  }
+}
+.segment-nu {
+  animation: segment-nu 1.2s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+.story .accent {
+  background: linear-gradient(transparent 72%, #ff4d2e 72%, #ff4d2e 92%, transparent 92%);
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+  padding: 0 0.04em;
+}
+@keyframes antwoord-pop {
+  40% {
+    transform: scale(1.03);
+  }
+}
+.antwoord-aan {
+  animation: antwoord-pop 0.35s ease;
+  box-shadow: 0 10px 30px -8px rgb(0 0 0 / 0.6);
+}
+@keyframes balk-groei {
+  from {
+    transform: scaleX(0);
+  }
+}
+.balk-groei {
+  transform-origin: left;
+  animation: balk-groei 0.9s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+@media (prefers-reduced-motion: reduce) {
+  .foto-in,
+  .foto-drift,
+  .segment-nu,
+  .antwoord-aan,
+  .balk-groei {
+    animation: none;
+  }
+}

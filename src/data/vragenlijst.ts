@@ -31,6 +31,10 @@ export type DomeinId = "beta" | "mens" | "cultuur" | "twijfel";
 
 export interface Domein {
   id: DomeinId;
+  /** Korte titel op de fototegel */
+  titel: string;
+  /** Eén regel onder de titel */
+  sub: string;
   tekst: string;
   /** Richtingen die bij dit domein horen */
   richtingen: SectorId[];
@@ -40,24 +44,32 @@ export interface Domein {
 export const DOMEINEN: Domein[] = [
   {
     id: "beta",
+    titel: "Bèta, techniek & zorg",
+    sub: "Getallen, techniek, natuur of het lichaam",
     tekst: "Ik puzzel graag met getallen, techniek, de natuur of het menselijk lichaam.",
     richtingen: ["beta", "techniek", "ict", "zorg", "natuur"],
     foto: "lab",
   },
   {
     id: "mens",
+    titel: "Mens & maatschappij",
+    sub: "Hoe mensen, bedrijven en de wereld werken",
     tekst: "Ik wil snappen hoe mensen, bedrijven en de samenleving werken, en daar iets aan veranderen.",
     richtingen: ["welzijn", "economie", "recht"],
     foto: "collegezaal",
   },
   {
     id: "cultuur",
+    titel: "Taal, kunst & cultuur",
+    sub: "Talen, geschiedenis, media en grote vragen",
     tekst: "Ik ben gek op taal, geschiedenis, kunst, media of de grote vragen van het leven.",
     richtingen: ["taal", "creatief"],
     foto: "bibliotheek",
   },
   {
     id: "twijfel",
+    titel: "Ik twijfel nog",
+    sub: "Laat me van alles zien",
     tekst: "Eerlijk gezegd: ik twijfel nog tussen van alles.",
     richtingen: [],
     foto: "fietsen",
