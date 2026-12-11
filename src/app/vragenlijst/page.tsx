@@ -652,7 +652,7 @@ function Story({ stap, setStap, a, setA, concept, setConcept, afronden, eerderGe
             )}
 
             <div className="mt-4 flex items-center justify-between gap-3 text-[11px] text-white/50">
-              <FotoBron sleutel={foto} className="truncate" />
+              <FotoBron sleutel={foto} className="min-w-0 leading-snug" />
               {nr > 0 && stap !== "rekenen" && (
                 <span className="hidden shrink-0 [@media(pointer:coarse)]:inline">Veeg → om terug te gaan</span>
               )}
